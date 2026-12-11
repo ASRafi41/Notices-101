@@ -1,8 +1,8 @@
-# Development Plan — Notice 101
+# Notice 101 Development Plan
 
 All items are **planned**, not completed. Order follows dependency chain.
 
-## Phase 1 — Setup & Scaffold (planned)
+## Phase 1 — Setup & Scaffold
 
 - [ ] Init git repo, `.gitignore`
 - [ ] Create `README.md`, `docs/*`
@@ -10,7 +10,7 @@ All items are **planned**, not completed. Order follows dependency chain.
 - [ ] Wire `flutter_riverpod` (codegen) + `go_router` + `dio`
 - [ ] Configure `easy_localization` (en + bn)
 
-## Phase 2 — Data Layer (planned)
+## Phase 2 — Data Layer
 
 - [ ] Mock JSON data with 12 notices (en + bn, category, time, read flag)
 - [ ] Mock API adapter: `GET /notices`, `GET /notices?filter=unread`, `POST /notices/{id}/read`, `POST /notices/read-all`
@@ -19,7 +19,7 @@ All items are **planned**, not completed. Order follows dependency chain.
 - [ ] `shared_preferences` local storage for read-state persistence
 - [ ] `freezed` + `json_serializable` models (`Notice`, `NoticeCategory`)
 
-## Phase 3 — Domain/Repository (planned)
+## Phase 3 — Domain/Repository
 
 - [ ] Repository interface (`NoticeRepository`)
 - [ ] Repository implementation backed by mock API
@@ -28,7 +28,7 @@ All items are **planned**, not completed. Order follows dependency chain.
 - [ ] Rollback logic on save failure
 - [ ] Pull-to-refresh support
 
-## Phase 4 — Presentation (planned)
+## Phase 4 — Presentation
 
 - [ ] Notice list page with All / Unread chips + unread count badge
 - [ ] Skeleton loading state
@@ -41,7 +41,7 @@ All items are **planned**, not completed. Order follows dependency chain.
 - [ ] Swipe to mark read/unread with undo (bonus)
 - [ ] Attachment chip (bonus)
 
-## Phase 5 — Polish & Verification (planned)
+## Phase 5 — Polish & Verification
 
 - [ ] `flutter analyze` clean
 - [ ] `dart format .`
@@ -51,7 +51,7 @@ All items are **planned**, not completed. Order follows dependency chain.
 - [ ] Verify read state survives restart (local storage)
 - [ ] 30-second screen recording + screenshots
 
-## Phase 6 — Delivery (planned)
+## Phase 6 — Delivery
 
 - [ ] Git repo with ≥ 3 meaningful commits
 - [ ] README: run, key decisions, cuts, more-time plans

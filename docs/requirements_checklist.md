@@ -1,40 +1,39 @@
-# Requirements Checklist — Notice 101
+# Notice 101 Requirements Checklist
 
-All items are **planned**, not completed.
+All items are **planned**, not completed. Order follows dependency chain.
 
 ## Must Have
 
-- [ ] Fetch notices through repository from mock API (local JSON, 5s delay)
-- [ ] Dio mock adapter or plain fake class
-- [ ] List with All / Unread filter chips + unread count badge
-- [ ] Pull to refresh
-- [ ] Skeleton loading state (visible during 5s delay)
-- [ ] Empty state ("You're all caught up" for unread filter)
-- [ ] Error state with Retry action
-- [ ] Optimistic mark-as-read on open (card expands in place)
-- [ ] Optimistic Mark all read
-- [ ] Rollback on save failure: item becomes unread + snackbar with Retry
-- [ ] No raw error messages to user
-- [ ] Protect against double taps
-- [ ] Tap notice → expand in place → show full text
-- [ ] Read state survives app restart (local storage)
-- [ ] Bangla and English via easy_localization (no hard-coded user text)
-- [ ] Colours and spacing from theme
-- [ ] Light and dark mode
-- [ ] Mock data only (no real API keys)
-- [ ] ≥ 3 meaningful git commits
-- [ ] `flutter analyze` clean
-- [ ] Code formatted (`dart format .`)
-- [ ] README with run steps, key decisions, cuts, more-time plans
-- [ ] AI usage log in README
-- [ ] Screenshots of every screen on one phone
-- [ ] 30-second screen recording
+- [ ] **Fetch notices** through a repository from mock API (local JSON with 5s delay)
+- [ ] **Dio mock adapter** or plain fake class for HTTP communication
+- [ ] **List with All / Unread filter chips** + unread count badge
+- [ ] **Pull to refresh** functionality
+- [ ] **Skeleton loading state** (visible during 5s delay)
+- [ ] **Empty state** ("You're all caught up" for unread filter)
+- [ ] **Error state** with Retry action
+- [ ] **Optimistic mark-as-read** on open (card expands in place)
+- [ ] **Optimistic Mark all read** functionality
+- [ ] **Rollback on save failure**: item becomes unread + snackbar with Retry
+- [ ] **No raw error messages** shown to user
+- [ ] **Protect against double taps**
+- [ ] **Tap notice → expand in place** to show full text
+- [ ] **Read state survives app restart** via local storage
+- [ ] **Bangla and English** via easy_localization (no hard-coded user text)
+- [ ] **Light and dark themes** with consistent colors/spacing
+- [ ] **Mock data only** (no real API keys)
+- [ ] **≥ 3 meaningful git commits**
+- [ ] **`flutter analyze` clean**
+- [ ] **`dart format .`** for code formatting
+- [ ] **README** with run steps, key decisions, cuts, more-time plans
+- [ ] **AI usage log** in README
+- [ ] **Screenshots** of every screen on one phone
+- [ ] **30-second screen recording**
 
 ## Bonus (Optional)
 
-- [ ] Category filter chips
-- [ ] Swipe to mark read/unread with undo
-- [ ] Show attachment chip when notice has a link
+- [ ] **Category filter chips** (filter by notice category)
+- [ ] **Swipe to mark read/unread** with undo
+- [ ] **Attachment chip** for notices with links
 
 ## Mock API Contract
 
