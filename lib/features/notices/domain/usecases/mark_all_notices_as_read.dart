@@ -1,0 +1,13 @@
+/// Use case to mark all notices as read.
+///
+/// Pure Dart, no Flutter, no Dio dependencies.
+import '../repositories/notice_repository.dart';
+
+class MarkAllNoticesAsRead {
+  const MarkAllNoticesAsRead();
+
+  /// Execute the use case.
+  Future<void> call(NoticeRepository repository) async {
+    await repository.markAllAsRead();
+  }
+}

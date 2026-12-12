@@ -1,0 +1,20 @@
+/// Abstract contract for the notices data source.
+///
+/// No Flutter or Dio dependency. Implementations in the data layer
+/// must satisfy this contract exactly.
+import '../entities/notice.dart';
+import '../entities/notice_category.dart';
+
+abstract class NoticeRepository {
+  /// Fetch all notices (or filtered).
+  ///
+  /// [filter] can be null (all) or `NoticeCategory.unread` for unread only.
+  /// Returns a list of notices with their current read state.
+  Future<List<Notice>> getNotices({NoticeCategory? filter});
+
+  /// Mark a single notice as read.
+  Future<void> markAsRead(String noticeId);
+
+  /// Mark all notices as read.
+  Future<void> markAllAsRead();
+}
