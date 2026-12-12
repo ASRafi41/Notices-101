@@ -51,7 +51,7 @@ class NoticesPlaceholderPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('noticesListTitle'.tr())),
+      appBar: AppBar(title: Text('appName'.tr())),
       body: Center(child: Text('emptyAll'.tr())),
     );
   }
