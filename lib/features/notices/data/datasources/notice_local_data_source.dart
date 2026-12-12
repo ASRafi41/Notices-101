@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Local data source for persisting read flags.
 abstract class NoticeLocalDataSource {
-  Future<Map<String, bool>> getReadFlags();
+  Map<String, bool> getReadFlags();
   Future<void> saveReadFlags(Map<String, bool> flags);
   Future<void> clearReadFlags();
 }
@@ -17,7 +17,7 @@ class NoticeLocalDataSourceImpl implements NoticeLocalDataSource {
   NoticeLocalDataSourceImpl(this.prefs);
 
   @override
-  Future<Map<String, bool>> getReadFlags() async {
+  Map<String, bool> getReadFlags() {
     final jsonString = prefs.getString(_key);
     if (jsonString == null || jsonString.isEmpty) return {};
 

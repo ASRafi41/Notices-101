@@ -4,12 +4,10 @@
 import '../repositories/notice_repository.dart';
 
 class MarkNoticeAsRead {
-  final String noticeId;
-
-  const MarkNoticeAsRead(this.noticeId);
+  const MarkNoticeAsRead();
 
   /// Execute the use case.
-  Future<void> call(NoticeRepository repository) async {
+  Future<void> call(NoticeRepository repository, String noticeId) async {
     await repository.markAsRead(noticeId);
   }
 }

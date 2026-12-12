@@ -1,0 +1,54 @@
+import 'package:riverpod/riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../data/datasources/mock_notice_api.dart';
+import '../../data/datasources/notice_local_data_source.dart';
+import '../../data/datasources/notice_remote_data_source.dart';
+import '../../data/repositories/notice_repository_impl.dart';
+import '../../domain/repositories/notice_repository.dart';
+import '../../domain/usecases/get_notices.dart';
+import '../../domain/usecases/mark_all_notices_as_read.dart';
+import '../../domain/usecases/mark_notice_as_read.dart';
+
+/// Mock API instance with demo delay for skeleton visibility
+final mockNoticeApiProvider = Provider<MockNoticeApi>((ref) {
+  return MockNoticeApi(
+    useDemoDelay: true, // 5s delay for loading skeleton demo
+    normalDelay: const Duration(milliseconds: 500),
+  );
+});
+
+/// Remote data source provider
+final noticeRemoteDataSourceProvider = Provider<NoticeRemoteDataSource>((ref) {
+  return NoticeRemoteDataSourceImpl(ref.watch(mockNoticeApiProvider));
+});
+
+/// SharedPreferences provider - using a simple global
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError('SharedPreferences must be overridden in ProviderScope');
+});
+
+/// Local data source provider
+final noticeLocalDataSourceProvider = Provider<NoticeLocalDataSource>((ref) {
+  return NoticeLocalDataSourceImpl(ref.watch(sharedPreferencesProvider));
+});
+
+/// Repository provider
+final noticeRepositoryProvider = Provider<NoticeRepository>((ref) {
+  final remote = ref.watch(noticeRemoteDataSourceProvider);
+  final local = ref.watch(noticeLocalDataSourceProvider);
+  return NoticeRepositoryImpl(remote: remote, local: local);
+});
+
+/// Use case providers
+final getNoticesProvider = Provider<GetNotices>((ref) {
+  return const GetNotices();
+});
+
+final markNoticeAsReadProvider = Provider<MarkNoticeAsRead>((ref) {
+  return const MarkNoticeAsRead();
+});
+
+final markAllNoticesAsReadProvider = Provider<MarkAllNoticesAsRead>((ref) {
+  return const MarkAllNoticesAsRead();
+});

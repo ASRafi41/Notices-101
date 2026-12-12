@@ -1,0 +1,79 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+import '../../domain/entities/notice.dart';
+import '../../domain/failures/notice_failure.dart';
+
+part 'notice_state.freezed.dart';
+
+/// Immutable state for the notice list screen.
+@freezed
+sealed class NoticeState with _$NoticeState {
+  const factory NoticeState.loading() = NoticeLoading;
+
+  const factory NoticeState.data({
+    required List<Notice> notices,
+    required int unreadCount,
+    required NoticeFilter filter,
+    required Set<String> expandedIds,
+  }) = NoticeData;
+
+  const factory NoticeState.empty({
+    required NoticeFilter filter,
+  }) = NoticeEmpty;
+
+  const factory NoticeState.error({
+    required NoticeFailure failure,
+    required NoticeFilter filter,
+    required Set<String> expandedIds,
+  }) = NoticeError;
+}
+
+/// Filter type for the notice list.
+enum NoticeFilter {
+  all('all'),
+  unread('unread');
+
+  const NoticeFilter(this.value);
+  final String value;
+}
+
+extension NoticeStateExtensions on NoticeState {
+  bool get isLoading => this is NoticeLoading;
+  bool get isData => this is NoticeData;
+  bool get isEmpty => this is NoticeEmpty;
+  bool get isError => this is NoticeError;
+
+  List<Notice> get notices => when(
+        data: (notices, _, _, _) => notices,
+        empty: (_) => [],
+        error: (_, _, _) => [],
+        loading: () => [],
+      );
+
+  int get unreadCount => when(
+        data: (_, unreadCount, _, _) => unreadCount,
+        empty: (_) => 0,
+        error: (_, _, _) => 0,
+        loading: () => 0,
+      );
+
+  NoticeFilter get filter => when(
+        data: (_, _, filter, _) => filter,
+        empty: (filter) => filter,
+        error: (_, filter, _) => filter,
+        loading: () => NoticeFilter.all,
+      );
+
+  Set<String> get expandedIds => when(
+        data: (_, _, _, expandedIds) => expandedIds,
+        empty: (_) => <String>{},
+        error: (_, _, expandedIds) => expandedIds,
+        loading: () => <String>{},
+      );
+
+  NoticeData? get asData => maybeWhen(
+        data: (notices, unreadCount, filter, expandedIds) =>
+            NoticeData(notices: notices, unreadCount: unreadCount, filter: filter, expandedIds: expandedIds),
+        orElse: () => null,
+      );
+}

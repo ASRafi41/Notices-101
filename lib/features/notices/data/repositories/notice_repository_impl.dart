@@ -18,7 +18,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
     final filterValue = filter?.value;
     try {
       final models = await remote.getNotices(filter: filterValue);
-      final localFlags = await local.getReadFlags();
+      final localFlags = local.getReadFlags();
 
       // Merge local read flags with remote data
       return models
@@ -39,7 +39,7 @@ class NoticeRepositoryImpl implements NoticeRepository {
       await remote.markAsRead(noticeId);
 
       // Update local storage
-      final localFlags = await local.getReadFlags();
+      final localFlags = local.getReadFlags();
       localFlags[noticeId] = true;
       await local.saveReadFlags(localFlags);
     } catch (e) {
