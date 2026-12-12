@@ -1,16 +1,9 @@
+import 'mock_notice_api.dart';
 import '../models/notice_model.dart';
-import 'mock_api_data_source.dart';
 
-/// Remote data source for notices.
-abstract class NoticeRemoteDataSource {
-  Future<List<NoticeModel>> getNotices({String? filter});
-  Future<NoticeModel> markAsRead(String id);
-  Future<int> markAllAsRead();
-}
-
-/// Implementation using MockApiDataSource.
+/// Remote data source for notices using the plain mock API.
 class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
-  final MockApiDataSource mockApi;
+  final MockNoticeApi mockApi;
 
   NoticeRemoteDataSourceImpl(this.mockApi);
 
@@ -28,4 +21,11 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
   Future<int> markAllAsRead() async {
     return mockApi.markAllAsRead();
   }
+}
+
+/// Abstract interface for notice remote data source.
+abstract class NoticeRemoteDataSource {
+  Future<List<NoticeModel>> getNotices({String? filter});
+  Future<NoticeModel> markAsRead(String id);
+  Future<int> markAllAsRead();
 }
