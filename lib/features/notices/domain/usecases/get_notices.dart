@@ -1,9 +1,9 @@
 /// Use case to fetch notices, optionally filtered by category or read status.
 ///
 /// Pure Dart, no Flutter, no Dio dependencies.
-import '../entities/notice.dart';
-import '../entities/notice_category.dart';
-import '../repositories/notice_repository.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
+import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 
 enum NoticeFilterType {
   all,

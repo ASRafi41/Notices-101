@@ -1,6 +1,6 @@
-import '../../domain/entities/notice.dart';
-import '../../domain/entities/notice_category.dart';
-import '../models/notice_model.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
+import 'package:notice_101/features/notices/data/models/notice_model.dart';
 
 /// Mapper to convert data model to domain entity.
 extension NoticeModelMapper on NoticeModel {

@@ -1,14 +1,13 @@
 import 'package:riverpod/riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../data/datasources/mock_notice_api.dart';
-import '../../data/datasources/notice_local_data_source.dart';
-import '../../data/datasources/notice_remote_data_source.dart';
-import '../../data/repositories/notice_repository_impl.dart';
-import '../../domain/repositories/notice_repository.dart';
-import '../../domain/usecases/get_notices.dart';
-import '../../domain/usecases/mark_all_notices_as_read.dart';
-import '../../domain/usecases/mark_notice_as_read.dart';
+import 'package:notice_101/features/notices/data/datasources/mock_notice_api.dart';
+import 'package:notice_101/features/notices/data/datasources/notice_local_data_source.dart';
+import 'package:notice_101/features/notices/data/datasources/notice_remote_data_source.dart';
+import 'package:notice_101/features/notices/data/repositories/notice_repository_impl.dart';
+import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
+import 'package:notice_101/features/notices/domain/usecases/get_notices.dart';
+import 'package:notice_101/features/notices/domain/usecases/mark_all_notices_as_read.dart';
+import 'package:notice_101/features/notices/domain/usecases/mark_notice_as_read.dart';
 
 /// Mock API instance with demo delay for skeleton visibility
 final mockNoticeApiProvider = Provider<MockNoticeApi>((ref) {

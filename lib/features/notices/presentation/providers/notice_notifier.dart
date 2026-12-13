@@ -1,10 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-
-import '../../domain/failures/notice_failure.dart';
-import '../../domain/repositories/notice_repository.dart';
-import '../../domain/usecases/get_notices.dart';
-import '../../domain/usecases/mark_all_notices_as_read.dart';
-import '../../domain/usecases/mark_notice_as_read.dart';
+import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
+import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
+import 'package:notice_101/features/notices/domain/usecases/get_notices.dart';
+import 'package:notice_101/features/notices/domain/usecases/mark_all_notices_as_read.dart';
+import 'package:notice_101/features/notices/domain/usecases/mark_notice_as_read.dart';
 import 'manual_providers.dart';
 import 'notice_state.dart';
 

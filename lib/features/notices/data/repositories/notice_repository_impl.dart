@@ -1,10 +1,10 @@
-import '../../domain/entities/notice.dart';
-import '../../domain/entities/notice_category.dart';
-import '../../domain/failures/notice_failure.dart';
-import '../../domain/repositories/notice_repository.dart';
-import '../datasources/notice_local_data_source.dart';
-import '../datasources/notice_remote_data_source.dart';
-import '../models/notice_model_mapper.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
+import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
+import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
+import 'package:notice_101/features/notices/data/datasources/notice_local_data_source.dart';
+import 'package:notice_101/features/notices/data/datasources/notice_remote_data_source.dart';
+import 'package:notice_101/features/notices/data/models/notice_model_mapper.dart';
 
 /// Repository implementation coordinating remote and local data sources.
 class NoticeRepositoryImpl implements NoticeRepository {

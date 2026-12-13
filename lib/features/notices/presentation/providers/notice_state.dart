@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-
-import '../../domain/entities/notice.dart';
-import '../../domain/failures/notice_failure.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
 
 part 'notice_state.freezed.dart';
 
@@ -31,7 +30,10 @@ sealed class NoticeState with _$NoticeState {
 /// Filter type for the notice list.
 enum NoticeFilter {
   all('all'),
-  unread('unread');
+  unread('unread'),
+  exams('exams'),
+  classes('classes'),
+  general('general');
 
   const NoticeFilter(this.value);
   final String value;

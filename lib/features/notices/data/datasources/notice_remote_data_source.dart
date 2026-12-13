@@ -1,5 +1,5 @@
 import 'mock_notice_api.dart';
-import '../models/notice_model.dart';
+import 'package:notice_101/features/notices/data/models/notice_model.dart';
 
 /// Remote data source for notices using the plain mock API.
 class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {

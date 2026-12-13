@@ -2,8 +2,8 @@
 ///
 /// No Flutter or Dio dependency. Implementations in the data layer
 /// must satisfy this contract exactly.
-import '../entities/notice.dart';
-import '../entities/notice_category.dart';
+import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 
 abstract class NoticeRepository {
   /// Fetch all notices (or filtered).
