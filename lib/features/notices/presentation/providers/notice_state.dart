@@ -24,6 +24,8 @@ sealed class NoticeState with _$NoticeState {
     required NoticeFailure failure,
     required NoticeFilter filter,
     required Set<String> expandedIds,
+    String? snackbarMessage,
+    String? retryAction,
   }) = NoticeError;
 }
 
@@ -48,29 +50,41 @@ extension NoticeStateExtensions on NoticeState {
   List<Notice> get notices => when(
         data: (notices, _, _, _) => notices,
         empty: (_) => [],
-        error: (_, _, _) => [],
+        error: (_, _, _, _, _) => [],
         loading: () => [],
       );
 
   int get unreadCount => when(
         data: (_, unreadCount, _, _) => unreadCount,
         empty: (_) => 0,
-        error: (_, _, _) => 0,
+        error: (_, _, _, _, _) => 0,
         loading: () => 0,
       );
 
   NoticeFilter get filter => when(
         data: (_, _, filter, _) => filter,
         empty: (filter) => filter,
-        error: (_, filter, _) => filter,
+        error: (_, filter, _, _, _) => filter,
         loading: () => NoticeFilter.all,
       );
 
   Set<String> get expandedIds => when(
         data: (_, _, _, expandedIds) => expandedIds,
         empty: (_) => <String>{},
-        error: (_, _, expandedIds) => expandedIds,
+        error: (_, _, expandedIds, _, _) => expandedIds,
         loading: () => <String>{},
+      );
+
+  NoticeError? get asError => maybeWhen(
+        error: (failure, filter, expandedIds, snackbarMessage, retryAction) =>
+            NoticeError(
+              failure: failure,
+              filter: filter,
+              expandedIds: expandedIds,
+              snackbarMessage: snackbarMessage,
+              retryAction: retryAction,
+            ),
+        orElse: () => null,
       );
 
   NoticeData? get asData => maybeWhen(

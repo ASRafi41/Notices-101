@@ -7,6 +7,7 @@ import 'package:notice_101/features/notices/presentation/providers/notice_notifi
 import 'package:notice_101/features/notices/presentation/providers/notice_state.dart';
 import 'notice_card.dart';
 import 'notice_skeleton.dart';
+import 'notice_snackbar.dart';
 import 'localized_text.dart';
 
 /// Notice list with pull-to-refresh.
@@ -17,13 +18,15 @@ class NoticeList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(noticeProvider);
 
-    return state.when(
+    return NoticeSnackbar(
+      child: state.when(
       loading: () => _buildLoadingList(context),
       data: (notices, _, _, _) => _buildDataList(context, ref, notices),
       empty: (filter) => _buildEmptyState(context, ref, filter),
-      error: (failure, filter, _) => _buildErrorState(context, ref, failure, filter),
-    );
-  }
+      error: (failure, filter, _, _, _) => _buildErrorState(context, ref, failure, filter),
+    ),
+  );
+}
 
   Widget _buildLoadingList(BuildContext context) {
     return ListView.builder(
