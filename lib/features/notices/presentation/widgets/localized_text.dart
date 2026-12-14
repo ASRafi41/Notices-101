@@ -22,6 +22,8 @@ extension NoticeText on BuildContext {
   String get errorSave => 'errorSave'.tr();
   String get retry => 'retry'.tr();
   String get pullToRefresh => 'pullToRefresh'.tr();
+  String get newBadge => 'newBadge'.tr();
+  String get tapToCollapse => 'tapToCollapse'.tr();
 
   // Time formatting
   String get today => 'today'.tr();

@@ -17,6 +17,8 @@
   "couldNotMarkRead": "Couldn't mark as read. Tap to retry.",
   "couldNotMarkAllRead": "Couldn't mark all as read. Tap to retry.",
   "pullToRefresh": "Pull to refresh",
+  "newBadge": "New",
+  "tapToCollapse": "Tap to collapse",
   "today": "Today",
   "yesterday": "Yesterday",
   "ago": "ago",

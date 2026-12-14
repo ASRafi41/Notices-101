@@ -6,6 +6,9 @@ import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 
 abstract class NoticeRepository {
+  /// Initialize the repository (e.g., load local flags, hydrate API)
+  Future<void> initialize();
+
   /// Fetch all notices (or filtered).
   ///
   /// [filter] can be null (all) or `NoticeCategory.unread` for unread only.

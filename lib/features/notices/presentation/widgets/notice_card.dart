@@ -6,6 +6,7 @@ import 'package:notice_101/core/theme/app_radius.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/presentation/providers/notice_notifier.dart';
 import 'package:notice_101/features/notices/presentation/providers/notice_state.dart';
+import 'localized_text.dart';
 import 'notice_category_label.dart';
 
 /// Expandable notice card.
@@ -19,8 +20,6 @@ class NoticeCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(noticeProvider.notifier);
     final isExpanded = ref.watch(noticeProvider.select((s) => s.expandedIds.contains(notice.id)));
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final isRead = notice.isRead;
 
     return AnimatedCrossFade(
@@ -61,7 +60,6 @@ class _CollapsedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isRead = notice.isRead;
-    final isDark = theme.brightness == Brightness.dark;
 
     return Card(
       margin: const EdgeInsets.all(AppSpacing.sm),
@@ -135,7 +133,7 @@ class _CollapsedCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     Text(
-                      context.locale.languageCode == 'bn' ? 'নতুন' : 'New',
+                      context.newBadge,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.w500,
@@ -165,7 +163,6 @@ class _ExpandedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isRead = notice.isRead;
-    final isDark = theme.brightness == Brightness.dark;
 
     return Card(
       margin: const EdgeInsets.all(AppSpacing.sm),
@@ -225,7 +222,7 @@ class _ExpandedCard extends StatelessWidget {
               // Tap to collapse hint
               Center(
                 child: Text(
-                  context.locale.languageCode == 'bn' ? 'সংকুচিত করতে ট্যাপ করুন' : 'Tap to collapse',
+                  context.tapToCollapse,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   ),

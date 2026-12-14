@@ -11,12 +11,19 @@ class NoticesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const NoticesAppBar(),
-      body: Column(
-        children: [
-          const NoticeFilterChips(),
-          const SizedBox(height: 8),
-          const Expanded(child: NoticeList()),
-        ],
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: const Column(
+              children: [
+                NoticeFilterChips(),
+                SizedBox(height: 8),
+                Expanded(child: NoticeList()),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

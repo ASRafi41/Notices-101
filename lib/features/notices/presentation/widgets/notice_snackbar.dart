@@ -1,77 +1,74 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 
 import '../providers/notice_notifier.dart';
 import '../providers/notice_state.dart';
 
-/// Consumer widget that watches for error state with snackbar message
-/// and shows a localized snackbar with Retry action.
-class NoticeSnackbar extends ConsumerStatefulWidget {
+/// Listens to NoticeState for transient write errors and displays a localized
+/// SnackBar with a Retry action without replacing the notice list.
+class NoticeSnackbar extends ConsumerWidget {
   final Widget child;
 
   const NoticeSnackbar({super.key, required this.child});
 
   @override
-  ConsumerState<NoticeSnackbar> createState() => _NoticeSnackbarState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<NoticeState>(noticeProvider, (previous, next) {
+      final data = next.asData;
+      final messageKey = data?.snackbarMessage;
+      if (data == null || messageKey == null) return;
 
-class _NoticeSnackbarState extends ConsumerState<NoticeSnackbar> {
-  String? _lastSnackbarMessage;
+      final prevData = previous?.asData;
+      final isSameEvent = prevData != null &&
+          prevData.snackbarMessage == messageKey &&
+          prevData.snackbarFailure == data.snackbarFailure &&
+          prevData.failedNoticeId == data.failedNoticeId;
+      if (isSameEvent) return;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Watch for error state with snackbar message
-    final state = ref.watch(noticeProvider);
-    _showSnackbarIfNeeded(state);
+      final retryActionKey = data.retryAction;
+      final failedNoticeId = data.failedNoticeId;
+
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(messageKey.tr()),
+            action: retryActionKey != null
+                ? SnackBarAction(
+                    label: retryActionKey.tr(),
+                    onPressed: () =>
+                        _handleRetry(ref, retryActionKey, failedNoticeId),
+                  )
+                : null,
+            duration: const Duration(seconds: 4),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+
+      Future.microtask(() {
+        if (context.mounted) {
+          ref.read(noticeProvider.notifier).clearSnackbar();
+        }
+      });
+    });
+
+    return child;
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return widget.child;
-  }
-
-  void _showSnackbarIfNeeded(NoticeState state) {
-    final errorState = state.asError;
-    if (errorState != null && errorState.snackbarMessage != null) {
-      final messageKey = errorState.snackbarMessage!;
-      final retryActionKey = errorState.retryAction;
-
-      // Avoid showing duplicate snackbar for same message
-      if (_lastSnackbarMessage == messageKey) return;
-      _lastSnackbarMessage = messageKey;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(messageKey.tr()),
-          action: retryActionKey != null
-              ? SnackBarAction(
-                  label: retryActionKey.tr(),
-                  onPressed: () {
-                    _handleRetry(retryActionKey);
-                  },
-                )
-              : null,
-          duration: const Duration(seconds: 4),
-          behavior: SnackBarBehavior.floating,
-          onVisible: () {
-            // Clear the snackbar message from state after showing
-            _clearSnackbarMessage();
-          },
-        ),
-      );
-    }
-  }
-
-  void _handleRetry(String retryAction) {
+  void _handleRetry(
+    WidgetRef ref,
+    String retryAction,
+    String? failedNoticeId,
+  ) {
     final notifier = ref.read(noticeProvider.notifier);
     switch (retryAction) {
       case 'retryMarkRead':
-        // The error state should have stored which notice failed
-        // For now, we just reload - a more sophisticated implementation
-        // would store the noticeId in the error state
-        ref.read(noticeProvider.notifier).retry();
+        if (failedNoticeId != null) {
+          notifier.retryMarkAsRead(failedNoticeId);
+        } else {
+          notifier.retry();
+        }
         break;
       case 'retryMarkAllRead':
         notifier.retryMarkAllAsRead();
@@ -79,10 +76,5 @@ class _NoticeSnackbarState extends ConsumerState<NoticeSnackbar> {
       default:
         notifier.retry();
     }
-  }
-
-  void _clearSnackbarMessage() {
-    // We don't clear the state here as it might be needed for UI retry button
-    // The state will be cleared when a new operation starts or on success
   }
 }

@@ -36,7 +36,8 @@ final noticeLocalDataSourceProvider = Provider<NoticeLocalDataSource>((ref) {
 final noticeRepositoryProvider = Provider<NoticeRepository>((ref) {
   final remote = ref.watch(noticeRemoteDataSourceProvider);
   final local = ref.watch(noticeLocalDataSourceProvider);
-  return NoticeRepositoryImpl(remote: remote, local: local);
+  final mockApi = ref.watch(mockNoticeApiProvider);
+  return NoticeRepositoryImpl(remote: remote, local: local, mockApi: mockApi);
 });
 
 /// Use case providers

@@ -20,9 +20,9 @@ class MockNoticeApi {
     List<NoticeModel>? initialNotices,
   }) {
     if (initialNotices != null) {
-      _notices = initialNotices;
+      _notices = List<NoticeModel>.from(initialNotices);
     } else {
-      _loadMockData();
+      _initFuture = _loadMockData();
     }
   }
 
@@ -43,6 +43,12 @@ class MockNoticeApi {
   Duration get _currentDelay => useDemoDelay ? demoDelay : normalDelay;
 
   List<NoticeModel> _notices = [];
+  Future<void>? _initFuture;
+
+  /// Ensures async mock JSON asset loading has completed before accessing [_notices].
+  Future<void> ensureInitialized() async {
+    await _initFuture;
+  }
 
   Future<void> _loadMockData() async {
     try {
@@ -59,6 +65,7 @@ class MockNoticeApi {
 
   /// GET /notices?filter={all|unread}
   Future<List<NoticeModel>> getNotices({String? filter}) async {
+    await ensureInitialized();
     await Future.delayed(_currentDelay);
 
     if (failNextLoad) {
@@ -75,11 +82,12 @@ class MockNoticeApi {
       filtered = _notices.where((n) => !n.isRead).toList();
     }
 
-    return filtered;
+    return List<NoticeModel>.unmodifiable(filtered);
   }
 
   /// POST /notices/{id}/read
   Future<NoticeModel> markAsRead(String id) async {
+    await ensureInitialized();
     await Future.delayed(_currentDelay);
 
     if (failNextIndividualSave) {
@@ -101,12 +109,16 @@ class MockNoticeApi {
       requestOptions: RequestOptions(path: '/notices/$id/read'),
       error: 'Notice not found',
       type: DioExceptionType.badResponse,
-      response: Response(requestOptions: RequestOptions(path: '/notices/$id/read'), statusCode: 404),
+      response: Response(
+        requestOptions: RequestOptions(path: '/notices/$id/read'),
+        statusCode: 404,
+      ),
     );
   }
 
   /// POST /notices/read-all
   Future<int> markAllAsRead() async {
+    await ensureInitialized();
     await Future.delayed(_currentDelay);
 
     if (failNextReadAllSave) {
@@ -126,17 +138,36 @@ class MockNoticeApi {
     return updatedCount;
   }
 
-  /// Reset to initial state (for testing)
+  /// Reset to initial state (for testing).
   Future<void> reset() async {
     _notices.clear();
-    await _loadMockData();
+    _initFuture = _loadMockData();
+    await _initFuture;
   }
 
-  /// Get current notices (for testing/inspection)
+  /// Get current notices (for testing/inspection).
   List<NoticeModel> get currentNotices => List.unmodifiable(_notices);
 
-  /// For testing: set initial notices directly
+  /// For testing: set initial notices directly.
   void setInitialNotices(List<NoticeModel> notices) {
-    _notices = notices;
+    _notices = List<NoticeModel>.from(notices);
+    _initFuture = null;
+  }
+
+  /// Load state from local storage (for app startup).
+  /// Local read=true flags override server unread state while preserving server read=true.
+  void loadState(Map<String, bool> localFlags) {
+    syncWithLocal(localFlags);
+  }
+
+  /// Sync with local flags (for reconciliation on startup or after fetch).
+  /// Local flags take precedence for read state (local-wins-for-read).
+  void syncWithLocal(Map<String, bool> localFlags) {
+    for (var i = 0; i < _notices.length; i++) {
+      final notice = _notices[i];
+      if ((localFlags[notice.id] ?? false) && !notice.isRead) {
+        _notices[i] = notice.copyWith(isRead: true);
+      }
+    }
   }
 }

@@ -1,33 +1,48 @@
+import 'package:notice_101/features/notices/data/datasources/mock_notice_api.dart';
+import 'package:notice_101/features/notices/data/datasources/notice_local_data_source.dart';
+import 'package:notice_101/features/notices/data/datasources/notice_remote_data_source.dart';
+import 'package:notice_101/features/notices/data/models/notice_model_mapper.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
 import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
-import 'package:notice_101/features/notices/data/datasources/notice_local_data_source.dart';
-import 'package:notice_101/features/notices/data/datasources/notice_remote_data_source.dart';
-import 'package:notice_101/features/notices/data/models/notice_model_mapper.dart';
 
 /// Repository implementation coordinating remote and local data sources.
 class NoticeRepositoryImpl implements NoticeRepository {
   final NoticeRemoteDataSource remote;
   final NoticeLocalDataSource local;
+  final MockNoticeApi mockApi;
 
-  NoticeRepositoryImpl({required this.remote, required this.local});
+  NoticeRepositoryImpl({
+    required this.remote,
+    required this.local,
+    required this.mockApi,
+  });
 
+  /// Initialize the repository: ensure mock API is loaded, then hydrate local flags.
+  @override
+  Future<void> initialize() async {
+    await mockApi.ensureInitialized();
+    final localFlags = await local.getReadFlags();
+    mockApi.loadState(localFlags);
+  }
+
+  /// Fetch notices with reconciliation of local read flags (local-wins-for-read).
   @override
   Future<List<Notice>> getNotices({NoticeCategory? filter}) async {
     final filterValue = filter?.value;
     try {
-      final models = await remote.getNotices(filter: filterValue);
-      final localFlags = local.getReadFlags();
+      final localFlags = await local.getReadFlags();
+      await mockApi.ensureInitialized();
+      mockApi.syncWithLocal(localFlags);
 
-      // Merge local read flags with remote data
-      return models
-          .map((model) {
-            final entity = model.toDomain();
-            final localIsRead = localFlags[entity.id] ?? false;
-            return localIsRead ? entity.withRead(true) : entity;
-          })
-          .toList();
+      final models = await remote.getNotices(filter: filterValue);
+
+      return models.map((model) {
+        final entity = model.toDomain();
+        final localIsRead = localFlags[entity.id] ?? false;
+        return localIsRead ? entity.withRead(true) : entity;
+      }).toList();
     } catch (e) {
       throw NoticeFetchFailure(message: e.toString());
     }
@@ -38,8 +53,8 @@ class NoticeRepositoryImpl implements NoticeRepository {
     try {
       await remote.markAsRead(noticeId);
 
-      // Update local storage
-      final localFlags = local.getReadFlags();
+      // Persist only after remote save succeeds.
+      final localFlags = await local.getReadFlags();
       localFlags[noticeId] = true;
       await local.saveReadFlags(localFlags);
     } catch (e) {
@@ -52,10 +67,9 @@ class NoticeRepositoryImpl implements NoticeRepository {
     try {
       await remote.markAllAsRead();
 
-      // Update all local flags
-      final allNotices = await getNotices();
-      final localFlags = <String, bool>{};
-      for (final notice in allNotices) {
+      // Persist all current notice IDs as read only after remote save succeeds.
+      final localFlags = await local.getReadFlags();
+      for (final notice in mockApi.currentNotices) {
         localFlags[notice.id] = true;
       }
       await local.saveReadFlags(localFlags);

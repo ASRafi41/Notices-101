@@ -14,6 +14,10 @@ sealed class NoticeState with _$NoticeState {
     required int unreadCount,
     required NoticeFilter filter,
     required Set<String> expandedIds,
+    NoticeFailure? snackbarFailure,
+    String? snackbarMessage,
+    String? retryAction,
+    String? failedNoticeId,
   }) = NoticeData;
 
   const factory NoticeState.empty({
@@ -48,28 +52,28 @@ extension NoticeStateExtensions on NoticeState {
   bool get isError => this is NoticeError;
 
   List<Notice> get notices => when(
-        data: (notices, _, _, _) => notices,
+        data: (notices, _, _, _, _, _, _, _) => notices,
         empty: (_) => [],
         error: (_, _, _, _, _) => [],
         loading: () => [],
       );
 
   int get unreadCount => when(
-        data: (_, unreadCount, _, _) => unreadCount,
+        data: (_, unreadCount, _, _, _, _, _, _) => unreadCount,
         empty: (_) => 0,
         error: (_, _, _, _, _) => 0,
         loading: () => 0,
       );
 
   NoticeFilter get filter => when(
-        data: (_, _, filter, _) => filter,
+        data: (_, _, filter, _, _, _, _, _) => filter,
         empty: (filter) => filter,
         error: (_, filter, _, _, _) => filter,
         loading: () => NoticeFilter.all,
       );
 
   Set<String> get expandedIds => when(
-        data: (_, _, _, expandedIds) => expandedIds,
+        data: (_, _, _, expandedIds, _, _, _, _) => expandedIds,
         empty: (_) => <String>{},
         error: (_, _, expandedIds, _, _) => expandedIds,
         loading: () => <String>{},
@@ -88,8 +92,26 @@ extension NoticeStateExtensions on NoticeState {
       );
 
   NoticeData? get asData => maybeWhen(
-        data: (notices, unreadCount, filter, expandedIds) =>
-            NoticeData(notices: notices, unreadCount: unreadCount, filter: filter, expandedIds: expandedIds),
+        data: (
+          notices,
+          unreadCount,
+          filter,
+          expandedIds,
+          snackbarFailure,
+          snackbarMessage,
+          retryAction,
+          failedNoticeId,
+        ) =>
+            NoticeData(
+          notices: notices,
+          unreadCount: unreadCount,
+          filter: filter,
+          expandedIds: expandedIds,
+          snackbarFailure: snackbarFailure,
+          snackbarMessage: snackbarMessage,
+          retryAction: retryAction,
+          failedNoticeId: failedNoticeId,
+        ),
         orElse: () => null,
       );
 }

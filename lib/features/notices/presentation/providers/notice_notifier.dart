@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 import 'package:notice_101/features/notices/domain/failures/notice_failure.dart';
-import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 import 'package:notice_101/features/notices/domain/usecases/get_notices.dart';
 import 'package:notice_101/features/notices/domain/usecases/mark_all_notices_as_read.dart';
@@ -15,24 +15,29 @@ class _Operation {
   final String id;
   final String type; // 'markAsRead' or 'markAllAsRead'
   final int version;
-  final DateTime timestamp;
 
-  _Operation({
+  const _Operation({
     required this.id,
     required this.type,
     required this.version,
-    required this.timestamp,
   });
 }
 
 /// Riverpod notifier managing notice list state.
 @riverpod
 class NoticeNotifier extends _$NoticeNotifier {
+  Future<void>? _initFuture;
+
+  // Monotonic epoch incremented on loads and mutations to drop stale responses.
+  int _stateEpoch = 0;
+
+  // Track pending operations with tokens for concurrency control.
+  final Map<String, _Operation> _pendingOperations = {};
+  int _operationVersion = 0;
+
   @override
   NoticeState build() {
-    // Trigger initial load asynchronously
-    Future.microtask(() => loadNotices());
-    // Initial state is loading
+    Future.microtask(() => initialize());
     return const NoticeState.loading();
   }
 
@@ -41,289 +46,336 @@ class NoticeNotifier extends _$NoticeNotifier {
   MarkNoticeAsRead get _markAsRead => ref.read(markNoticeAsReadProvider);
   MarkAllNoticesAsRead get _markAllRead => ref.read(markAllNoticesAsReadProvider);
 
-  // Track pending operations with tokens for concurrency control
-  // Key: operationId, Value: _Operation
-  final Map<String, _Operation> _pendingOperations = {};
-  int _operationVersion = 0;
+  Future<void> _ensureInitialized() {
+    return _initFuture ??= _repository.initialize();
+  }
 
-  /// Generate a unique operation token
+  /// Initialize the notifier: initialize repository, then load notices.
+  Future<void> initialize() async {
+    await _ensureInitialized();
+    if (!ref.mounted) return;
+    await loadNotices();
+  }
+
+  /// Generate a unique operation token.
   String _generateToken(String type) {
     _operationVersion++;
-    return '${type}_${_operationVersion}_${DateTime.now().millisecondsSinceEpoch}';
+    return '${type}_$_operationVersion';
+  }
+
+  (NoticeFilterType, NoticeCategory?) _mapFilter(NoticeFilter filter) {
+    switch (filter) {
+      case NoticeFilter.all:
+        return (NoticeFilterType.all, null);
+      case NoticeFilter.unread:
+        return (NoticeFilterType.unread, null);
+      case NoticeFilter.exams:
+        return (NoticeFilterType.category, NoticeCategory.exams);
+      case NoticeFilter.classes:
+        return (NoticeFilterType.category, NoticeCategory.classes);
+      case NoticeFilter.general:
+        return (NoticeFilterType.category, NoticeCategory.general);
+    }
   }
 
   Future<void> loadNotices({NoticeFilter? filter}) async {
     if (!ref.mounted) return;
+    final currentFilter = filter ?? state.filter;
+    final preserveExpanded = filter == null || filter == state.filter;
+    final previousExpanded =
+        preserveExpanded ? Set<String>.from(state.expandedIds) : <String>{};
+
+    final loadEpoch = ++_stateEpoch;
     state = const NoticeState.loading();
 
     try {
-      final currentFilter = filter ?? state.filter;
-      final filterType = currentFilter == NoticeFilter.unread
-          ? NoticeFilterType.unread
-          : NoticeFilterType.all;
+      await _ensureInitialized();
+      if (!ref.mounted || loadEpoch != _stateEpoch) return;
+
+      final (filterType, category) = _mapFilter(currentFilter);
       final notices = await _getNotices.call(
         _repository,
         filterType: filterType,
+        category: category,
       );
 
-      if (!ref.mounted) return;
+      if (!ref.mounted || loadEpoch != _stateEpoch) return;
 
       if (notices.isEmpty) {
         state = NoticeState.empty(filter: currentFilter);
         return;
       }
 
+      final visibleIds = notices.map((n) => n.id).toSet();
+      final expandedIds = previousExpanded.intersection(visibleIds);
       final unreadCount = notices.where((n) => !n.isRead).length;
       state = NoticeState.data(
         notices: notices,
         unreadCount: unreadCount,
         filter: currentFilter,
-        expandedIds: <String>{},
+        expandedIds: expandedIds,
       );
     } on NoticeFailure catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || loadEpoch != _stateEpoch) return;
       state = NoticeState.error(
         failure: e,
-        filter: filter ?? state.filter,
-        expandedIds: <String>{},
+        filter: currentFilter,
+        expandedIds: previousExpanded,
       );
     } catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || loadEpoch != _stateEpoch) return;
       state = NoticeState.error(
         failure: NoticeFetchFailure(message: e.toString()),
-        filter: filter ?? state.filter,
-        expandedIds: <String>{},
+        filter: currentFilter,
+        expandedIds: previousExpanded,
       );
     }
   }
 
-  /// Refresh current filter
+  /// Refresh current filter.
   Future<void> refresh() async {
     await loadNotices(filter: state.filter);
   }
 
-  /// Change filter and fetch
+  /// Change filter and fetch.
   Future<void> setFilter(NoticeFilter filter) async {
     await loadNotices(filter: filter);
   }
 
-  /// Toggle notice expanded state
+  /// Toggle notice expanded state.
   void toggleExpanded(String noticeId) {
-    state = state.when(
-      data: (notices, unreadCount, filter, expandedIds) {
-        final newExpanded = Set<String>.from(expandedIds);
-        if (newExpanded.contains(noticeId)) {
-          newExpanded.remove(noticeId);
-        } else {
-          newExpanded.add(noticeId);
-        }
-        return NoticeState.data(
-          notices: notices,
-          unreadCount: unreadCount,
-          filter: filter,
-          expandedIds: newExpanded,
-        );
-      },
-      error: (failure, filter, expandedIds, _, _) {
-        final newExpanded = Set<String>.from(expandedIds);
-        if (newExpanded.contains(noticeId)) {
-          newExpanded.remove(noticeId);
-        } else {
-          newExpanded.add(noticeId);
-        }
-        return NoticeState.error(
-          failure: failure,
-          filter: filter,
-          expandedIds: newExpanded,
-        );
-      },
-      loading: () => state,
-      empty: (filter) => state,
-    );
+    final current = state;
+    if (current is NoticeData) {
+      final newExpanded = Set<String>.from(current.expandedIds);
+      if (!newExpanded.add(noticeId)) {
+        newExpanded.remove(noticeId);
+      }
+      state = current.copyWith(expandedIds: newExpanded);
+    } else if (current is NoticeError) {
+      final newExpanded = Set<String>.from(current.expandedIds);
+      if (!newExpanded.add(noticeId)) {
+        newExpanded.remove(noticeId);
+      }
+      state = current.copyWith(expandedIds: newExpanded);
+    }
   }
 
-  /// Mark individual notice as read (optimistic update with rollback on failure)
+  /// Clear transient snackbar notification fields after presentation.
+  void clearSnackbar() {
+    final current = state;
+    if (current is NoticeData &&
+        (current.snackbarMessage != null ||
+            current.snackbarFailure != null ||
+            current.retryAction != null ||
+            current.failedNoticeId != null)) {
+      state = current.copyWith(
+        snackbarFailure: null,
+        snackbarMessage: null,
+        retryAction: null,
+        failedNoticeId: null,
+      );
+    }
+  }
+
+  /// Mark individual notice as read (optimistic update with rollback on failure).
   Future<void> markAsRead(String noticeId) async {
-    // Check if already processing this notice
-    final existingOp = _pendingOperations.values.firstWhere(
-      (op) => op.type == 'markAsRead' && op.id == noticeId,
-      orElse: () => _Operation(id: '', type: '', version: 0, timestamp: DateTime.now()),
+    final current = state;
+    if (current is! NoticeData) return;
+
+    final targetIndex = current.notices.indexWhere((n) => n.id == noticeId);
+    if (targetIndex == -1 || current.notices[targetIndex].isRead) return;
+
+    // Prevent duplicate requests for the same notice or conflicts with batch read-all.
+    final isDuplicate = _pendingOperations.values.any(
+      (op) =>
+          (op.type == 'markAsRead' && op.id == noticeId) ||
+          op.type == 'markAllAsRead',
     );
-    if (existingOp.id.isNotEmpty) return;
+    if (isDuplicate) return;
 
-    // Check if a batch operation is in progress
-    final hasBatchOp = _pendingOperations.values.any((op) => op.type == 'markAllAsRead');
-    if (hasBatchOp) return;
-
+    _stateEpoch++;
     final token = _generateToken('markAsRead');
     final operation = _Operation(
       id: noticeId,
       type: 'markAsRead',
       version: _operationVersion,
-      timestamp: DateTime.now(),
     );
     _pendingOperations[token] = operation;
 
-    final previousState = state;
-
-    // Get current notices from any state that has them
-    final currentNotices = state.maybeWhen(
-      data: (notices, _, _, _) => notices,
-      orElse: () => <Notice>[],
-    );
-    final currentFilter = state.filter;
-    final currentExpandedIds = state.expandedIds;
-
-    // Optimistic update - works even from error state (for retries)
-    final updatedNotices = currentNotices.map((Notice n) {
-      if (n.id == noticeId && !n.isRead) {
-        return n.withRead(true);
-      }
-      return n;
+    // Optimistic update: mark read and decrement unread count immediately.
+    final updatedNotices = current.notices.map((n) {
+      return n.id == noticeId ? n.withRead(true) : n;
     }).toList();
-    final unreadCount = updatedNotices.where((n) => !n.isRead).length;
-    state = NoticeState.data(
+    state = current.copyWith(
       notices: updatedNotices,
-      unreadCount: unreadCount,
-      filter: currentFilter,
-      expandedIds: currentExpandedIds,
+      unreadCount: updatedNotices.where((n) => !n.isRead).length,
+      snackbarFailure: null,
+      snackbarMessage: null,
+      retryAction: null,
+      failedNoticeId: null,
     );
 
     try {
       await _markAsRead.call(_repository, noticeId);
-      // Success - clear pending operation
-      _pendingOperations.remove(token);
+      if (!ref.mounted) return;
+      if (_pendingOperations[token]?.version == operation.version) {
+        _pendingOperations.remove(token);
+      }
     } on NoticeFailure catch (e) {
-      // Rollback - only if this operation hasn't been superseded
-      if (_pendingOperations[token]?.version == operation.version) {
-        _pendingOperations.remove(token);
-        state = previousState;
-        // Set error state with snackbar message and retry action
-        state = NoticeState.error(
-          failure: e,
-          filter: state.filter,
-          expandedIds: state.expandedIds,
-          snackbarMessage: 'couldNotMarkRead',
-          retryAction: 'retryMarkRead',
-        );
-      }
+      _rollbackSingleRead(token, operation, noticeId, e);
     } catch (e) {
-      if (_pendingOperations[token]?.version == operation.version) {
-        _pendingOperations.remove(token);
-        state = previousState;
-        state = NoticeState.error(
-          failure: NoticeMarkReadFailure(noticeId: noticeId, message: e.toString()),
-          filter: state.filter,
-          expandedIds: state.expandedIds,
-          snackbarMessage: 'couldNotMarkRead',
-          retryAction: 'retryMarkRead',
-        );
-      }
+      _rollbackSingleRead(
+        token,
+        operation,
+        noticeId,
+        NoticeMarkReadFailure(noticeId: noticeId, message: e.toString()),
+      );
     }
   }
 
-  /// Retry individual mark as read
-  Future<void> retryMarkAsRead(String noticeId) async {
-    // For retry, we need to load the notices first, then mark as read
-    await loadNotices(filter: state.filter);
-    await markAsRead(noticeId);
+  void _rollbackSingleRead(
+    String token,
+    _Operation operation,
+    String noticeId,
+    NoticeFailure failure,
+  ) {
+    if (!ref.mounted) return;
+    if (_pendingOperations[token]?.version != operation.version) return;
+    _pendingOperations.remove(token);
+
+    final latest = state;
+    if (latest is! NoticeData) return;
+
+    final rolledBackNotices = latest.notices.map((n) {
+      return n.id == noticeId ? n.withRead(false) : n;
+    }).toList();
+
+    state = latest.copyWith(
+      notices: rolledBackNotices,
+      unreadCount: rolledBackNotices.where((n) => !n.isRead).length,
+      snackbarFailure: failure,
+      snackbarMessage: 'couldNotMarkRead',
+      retryAction: 'retryMarkRead',
+      failedNoticeId: noticeId,
+    );
   }
 
-  /// Mark all notices as read (optimistic update with rollback on failure)
-  Future<void> markAllAsRead() async {
-    // Check if already processing a batch operation
-    final existingBatch = _pendingOperations.values.firstWhere(
-      (op) => op.type == 'markAllAsRead',
-      orElse: () => _Operation(id: '', type: '', version: 0, timestamp: DateTime.now()),
-    );
-    if (existingBatch.id.isNotEmpty) return;
+  /// Retry individual mark as read while preserving list & expansion state.
+  Future<void> retryMarkAsRead(String noticeId) async {
+    if (state is NoticeData) {
+      await markAsRead(noticeId);
+    } else {
+      await loadNotices(filter: state.filter);
+      await markAsRead(noticeId);
+    }
+  }
 
-    // Clear any pending individual operations when batch starts
+  /// Mark all notices as read (optimistic update with rollback on failure).
+  Future<void> markAllAsRead() async {
+    final current = state;
+    if (current is! NoticeData) return;
+
+    // Prevent duplicate batch requests.
+    final hasBatchOp =
+        _pendingOperations.values.any((op) => op.type == 'markAllAsRead');
+    if (hasBatchOp) return;
+
+    // Supersede any pending individual operations so they cannot stale-rollback.
     _pendingOperations.removeWhere((_, op) => op.type == 'markAsRead');
 
+    _stateEpoch++;
     final token = _generateToken('markAllAsRead');
     final operation = _Operation(
       id: 'batch',
       type: 'markAllAsRead',
       version: _operationVersion,
-      timestamp: DateTime.now(),
     );
     _pendingOperations[token] = operation;
 
-    final previousState = state;
+    final previousReadMap = {
+      for (final notice in current.notices) notice.id: notice.isRead,
+    };
 
-    // Optimistic update
-    state = state.when(
-      data: (notices, _, filter, expandedIds) {
-        final updatedNotices = notices.map((n) => n.withRead(true)).toList();
-        return NoticeState.data(
-          notices: updatedNotices,
-          unreadCount: 0,
-          filter: filter,
-          expandedIds: expandedIds,
-        );
-      },
-      loading: () => state,
-      empty: (filter) => state,
-      error: (failure, filter, expandedIds, _, _) => state,
+    final updatedNotices = current.notices.map((n) => n.withRead(true)).toList();
+    state = current.copyWith(
+      notices: updatedNotices,
+      unreadCount: 0,
+      snackbarFailure: null,
+      snackbarMessage: null,
+      retryAction: null,
+      failedNoticeId: null,
     );
 
     try {
       await _markAllRead.call(_repository);
-      // Success - clear pending operation
-      _pendingOperations.remove(token);
+      if (!ref.mounted) return;
+      if (_pendingOperations[token]?.version == operation.version) {
+        _pendingOperations.remove(token);
+      }
     } on NoticeFailure catch (e) {
-      // Rollback - only if this operation hasn't been superseded
-      if (_pendingOperations[token]?.version == operation.version) {
-        _pendingOperations.remove(token);
-        state = previousState;
-        // Set error state with snackbar message and retry action
-        state = NoticeState.error(
-          failure: e,
-          filter: state.filter,
-          expandedIds: state.expandedIds,
-          snackbarMessage: 'couldNotMarkAllRead',
-          retryAction: 'retryMarkAllRead',
-        );
-      }
+      _rollbackMarkAllRead(token, operation, previousReadMap, e);
     } catch (e) {
-      if (_pendingOperations[token]?.version == operation.version) {
-        _pendingOperations.remove(token);
-        state = previousState;
-        state = NoticeState.error(
-          failure: NoticeMarkAllReadFailure(message: e.toString()),
-          filter: state.filter,
-          expandedIds: state.expandedIds,
-          snackbarMessage: 'couldNotMarkAllRead',
-          retryAction: 'retryMarkAllRead',
-        );
-      }
+      _rollbackMarkAllRead(
+        token,
+        operation,
+        previousReadMap,
+        NoticeMarkAllReadFailure(message: e.toString()),
+      );
     }
   }
 
-  /// Retry mark all as read
-  Future<void> retryMarkAllAsRead() async {
-    // For retry, we need to load the notices first, then mark all as read
-    await loadNotices(filter: state.filter);
-    await markAllAsRead();
+  void _rollbackMarkAllRead(
+    String token,
+    _Operation operation,
+    Map<String, bool> previousReadMap,
+    NoticeFailure failure,
+  ) {
+    if (!ref.mounted) return;
+    if (_pendingOperations[token]?.version != operation.version) return;
+    _pendingOperations.remove(token);
+
+    final latest = state;
+    if (latest is! NoticeData) return;
+
+    final rolledBackNotices = latest.notices.map((n) {
+      final wasRead = previousReadMap[n.id];
+      return wasRead != null ? n.withRead(wasRead) : n;
+    }).toList();
+
+    state = latest.copyWith(
+      notices: rolledBackNotices,
+      unreadCount: rolledBackNotices.where((n) => !n.isRead).length,
+      snackbarFailure: failure,
+      snackbarMessage: 'couldNotMarkAllRead',
+      retryAction: 'retryMarkAllRead',
+      failedNoticeId: null,
+    );
   }
 
-  /// Retry failed operation (general retry)
-  Future<void> retry() async {
-    // Check what type of error we have and retry appropriately
-    final errorState = state.asError;
-    if (errorState != null) {
-      if (errorState.retryAction == 'retryMarkRead') {
-        // Need to find which notice failed - we'll need to store this info
-        // For now, just reload
-        await loadNotices(filter: state.filter);
-      } else if (errorState.retryAction == 'retryMarkAllRead') {
-        await markAllAsRead();
-      } else {
-        await loadNotices(filter: state.filter);
-      }
+  /// Retry mark all as read while preserving list & expansion state.
+  Future<void> retryMarkAllAsRead() async {
+    if (state is NoticeData) {
+      await markAllAsRead();
     } else {
       await loadNotices(filter: state.filter);
+      await markAllAsRead();
     }
+  }
+
+  /// Retry failed operation.
+  Future<void> retry() async {
+    final current = state;
+    if (current is NoticeData) {
+      if (current.retryAction == 'retryMarkRead' &&
+          current.failedNoticeId != null) {
+        await markAsRead(current.failedNoticeId!);
+        return;
+      }
+      if (current.retryAction == 'retryMarkAllRead') {
+        await markAllAsRead();
+        return;
+      }
+    }
+    await loadNotices(filter: state.filter);
   }
 }
