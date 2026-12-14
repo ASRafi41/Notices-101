@@ -46,6 +46,11 @@ class FakeRepository implements NoticeRepository {
   }
 
   @override
+  Future<void> markAsUnread(String noticeId) async {
+    await api.markAsUnread(noticeId);
+  }
+
+  @override
   Future<void> markAllAsRead() async {
     await api.markAllAsRead();
   }

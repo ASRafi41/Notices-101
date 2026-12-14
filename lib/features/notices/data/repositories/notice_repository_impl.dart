@@ -40,8 +40,9 @@ class NoticeRepositoryImpl implements NoticeRepository {
 
       return models.map((model) {
         final entity = model.toDomain();
-        final localIsRead = localFlags[entity.id] ?? false;
-        return localIsRead ? entity.withRead(true) : entity;
+        return localFlags.containsKey(entity.id)
+            ? entity.withRead(localFlags[entity.id]!)
+            : entity;
       }).toList();
     } catch (e) {
       throw NoticeFetchFailure(message: e.toString());
@@ -59,6 +60,20 @@ class NoticeRepositoryImpl implements NoticeRepository {
       await local.saveReadFlags(localFlags);
     } catch (e) {
       throw NoticeMarkReadFailure(noticeId: noticeId, message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> markAsUnread(String noticeId) async {
+    try {
+      await remote.markAsUnread(noticeId);
+
+      // Persist explicit unread state only after remote save succeeds.
+      final localFlags = await local.getReadFlags();
+      localFlags[noticeId] = false;
+      await local.saveReadFlags(localFlags);
+    } catch (e) {
+      throw NoticeMarkUnreadFailure(noticeId: noticeId, message: e.toString());
     }
   }
 

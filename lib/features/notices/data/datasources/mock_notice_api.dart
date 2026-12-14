@@ -116,6 +116,37 @@ class MockNoticeApi {
     );
   }
 
+  /// POST /notices/{id}/unread
+  Future<NoticeModel> markAsUnread(String id) async {
+    await ensureInitialized();
+    await Future.delayed(_currentDelay);
+
+    if (failNextIndividualSave) {
+      failNextIndividualSave = false;
+      throw DioException(
+        requestOptions: RequestOptions(path: '/notices/$id/unread'),
+        error: 'Mock save failure',
+        type: DioExceptionType.connectionError,
+      );
+    }
+
+    final index = _notices.indexWhere((n) => n.id == id);
+    if (index >= 0) {
+      _notices[index] = _notices[index].copyWith(isRead: false);
+      return _notices[index];
+    }
+
+    throw DioException(
+      requestOptions: RequestOptions(path: '/notices/$id/unread'),
+      error: 'Notice not found',
+      type: DioExceptionType.badResponse,
+      response: Response(
+        requestOptions: RequestOptions(path: '/notices/$id/unread'),
+        statusCode: 404,
+      ),
+    );
+  }
+
   /// POST /notices/read-all
   Future<int> markAllAsRead() async {
     await ensureInitialized();
@@ -161,12 +192,15 @@ class MockNoticeApi {
   }
 
   /// Sync with local flags (for reconciliation on startup or after fetch).
-  /// Local flags take precedence for read state (local-wins-for-read).
+  /// Explicit local flags (read or unread) take precedence over server state.
   void syncWithLocal(Map<String, bool> localFlags) {
     for (var i = 0; i < _notices.length; i++) {
       final notice = _notices[i];
-      if ((localFlags[notice.id] ?? false) && !notice.isRead) {
-        _notices[i] = notice.copyWith(isRead: true);
+      if (localFlags.containsKey(notice.id)) {
+        final localIsRead = localFlags[notice.id]!;
+        if (localIsRead != notice.isRead) {
+          _notices[i] = notice.copyWith(isRead: localIsRead);
+        }
       }
     }
   }

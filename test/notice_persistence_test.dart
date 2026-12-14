@@ -227,5 +227,30 @@ void main() {
 
       reconContainer.dispose();
     });
+
+    test('Mark read notice as unread and restart - persists explicit unread',
+        () async {
+      await waitUntilLoaded(container);
+
+      // n_002 starts read=true on the mock server; swipe/mark it unread
+      await container.read(noticeProvider.notifier).markAsUnread('n_002');
+
+      final flags = prefs.getString('notice_read_flags');
+      expect(flags, isNotNull);
+      expect(jsonDecode(flags!)['n_002'], false);
+
+      final restartedContainer = createContainer();
+      await waitUntilLoaded(restartedContainer);
+
+      final restoredData =
+          restartedContainer.read(noticeProvider) as NoticeData;
+      expect(
+        restoredData.notices.firstWhere((n) => n.id == 'n_002').isRead,
+        false,
+      );
+      expect(restoredData.unreadCount, 3);
+
+      restartedContainer.dispose();
+    });
   });
 }

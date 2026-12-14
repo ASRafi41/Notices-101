@@ -22,7 +22,7 @@ class NoticeList extends ConsumerWidget {
     return NoticeSnackbar(
       child: state.when(
         loading: () => const NoticeLoadingState(),
-        data: (notices, _, _, _, _, _, _, _) => _buildDataList(ref, notices),
+        data: (notices, _, _, _, _, _, _, _, _, _) => _buildDataList(ref, notices),
         empty: (filter) => NoticeEmptyState(
           filter: filter,
           onRefresh: () => ref.read(noticeProvider.notifier).refresh(),

@@ -18,6 +18,9 @@ abstract class NoticeRepository {
   /// Mark a single notice as read.
   Future<void> markAsRead(String noticeId);
 
+  /// Mark a single notice as unread.
+  Future<void> markAsUnread(String noticeId);
+
   /// Mark all notices as read.
   Future<void> markAllAsRead();
 }

@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/notice_notifier.dart';
 import '../providers/notice_state.dart';
 
-/// Listens to NoticeState for transient write errors and displays a localized
-/// SnackBar with a Retry action without replacing the notice list.
+/// Listens to NoticeState for transient notifications (undo or write errors)
+/// and displays a localized SnackBar without replacing the notice list.
 class NoticeSnackbar extends ConsumerWidget {
   final Widget child;
 
@@ -23,22 +23,42 @@ class NoticeSnackbar extends ConsumerWidget {
       final isSameEvent = prevData != null &&
           prevData.snackbarMessage == messageKey &&
           prevData.snackbarFailure == data.snackbarFailure &&
-          prevData.failedNoticeId == data.failedNoticeId;
+          prevData.failedNoticeId == data.failedNoticeId &&
+          prevData.undoNoticeId == data.undoNoticeId &&
+          prevData.undoPreviousIsRead == data.undoPreviousIsRead;
       if (isSameEvent) return;
 
-      final retryActionKey = data.retryAction;
+      final actionKey = data.retryAction;
       final failedNoticeId = data.failedNoticeId;
+      final undoNoticeId = data.undoNoticeId;
+      final undoPreviousIsRead = data.undoPreviousIsRead;
+      final isUndo = actionKey == 'undo';
+      final theme = Theme.of(context);
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(messageKey.tr()),
-            action: retryActionKey != null
+            backgroundColor: isUndo ? theme.colorScheme.inverseSurface : null,
+            content: Text(
+              messageKey.tr(),
+              style: isUndo
+                  ? theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onInverseSurface,
+                    )
+                  : null,
+            ),
+            action: actionKey != null
                 ? SnackBarAction(
-                    label: retryActionKey.tr(),
-                    onPressed: () =>
-                        _handleRetry(ref, retryActionKey, failedNoticeId),
+                    label: actionKey.tr(),
+                    textColor: isUndo ? theme.colorScheme.inversePrimary : null,
+                    onPressed: () => _handleAction(
+                      ref,
+                      actionKey,
+                      failedNoticeId: failedNoticeId,
+                      undoNoticeId: undoNoticeId,
+                      undoPreviousIsRead: undoPreviousIsRead,
+                    ),
                   )
                 : null,
             duration: const Duration(seconds: 4),
@@ -56,16 +76,30 @@ class NoticeSnackbar extends ConsumerWidget {
     return child;
   }
 
-  void _handleRetry(
+  void _handleAction(
     WidgetRef ref,
-    String retryAction,
+    String actionKey, {
     String? failedNoticeId,
-  ) {
+    String? undoNoticeId,
+    bool? undoPreviousIsRead,
+  }) {
     final notifier = ref.read(noticeProvider.notifier);
-    switch (retryAction) {
+    switch (actionKey) {
+      case 'undo':
+        if (undoNoticeId != null && undoPreviousIsRead != null) {
+          notifier.undoReadToggle(undoNoticeId, undoPreviousIsRead);
+        }
+        break;
       case 'retryMarkRead':
         if (failedNoticeId != null) {
           notifier.retryMarkAsRead(failedNoticeId);
+        } else {
+          notifier.retry();
+        }
+        break;
+      case 'retryMarkUnread':
+        if (failedNoticeId != null) {
+          notifier.retryMarkAsUnread(failedNoticeId);
         } else {
           notifier.retry();
         }

@@ -18,6 +18,8 @@ sealed class NoticeState with _$NoticeState {
     String? snackbarMessage,
     String? retryAction,
     String? failedNoticeId,
+    String? undoNoticeId,
+    bool? undoPreviousIsRead,
   }) = NoticeData;
 
   const factory NoticeState.empty({
@@ -52,28 +54,28 @@ extension NoticeStateExtensions on NoticeState {
   bool get isError => this is NoticeError;
 
   List<Notice> get notices => when(
-        data: (notices, _, _, _, _, _, _, _) => notices,
+        data: (notices, _, _, _, _, _, _, _, _, _) => notices,
         empty: (_) => [],
         error: (_, _, _, _, _) => [],
         loading: () => [],
       );
 
   int get unreadCount => when(
-        data: (_, unreadCount, _, _, _, _, _, _) => unreadCount,
+        data: (_, unreadCount, _, _, _, _, _, _, _, _) => unreadCount,
         empty: (_) => 0,
         error: (_, _, _, _, _) => 0,
         loading: () => 0,
       );
 
   NoticeFilter get filter => when(
-        data: (_, _, filter, _, _, _, _, _) => filter,
+        data: (_, _, filter, _, _, _, _, _, _, _) => filter,
         empty: (filter) => filter,
         error: (_, filter, _, _, _) => filter,
         loading: () => NoticeFilter.all,
       );
 
   Set<String> get expandedIds => when(
-        data: (_, _, _, expandedIds, _, _, _, _) => expandedIds,
+        data: (_, _, _, expandedIds, _, _, _, _, _, _) => expandedIds,
         empty: (_) => <String>{},
         error: (_, _, expandedIds, _, _) => expandedIds,
         loading: () => <String>{},
@@ -82,12 +84,12 @@ extension NoticeStateExtensions on NoticeState {
   NoticeError? get asError => maybeWhen(
         error: (failure, filter, expandedIds, snackbarMessage, retryAction) =>
             NoticeError(
-              failure: failure,
-              filter: filter,
-              expandedIds: expandedIds,
-              snackbarMessage: snackbarMessage,
-              retryAction: retryAction,
-            ),
+          failure: failure,
+          filter: filter,
+          expandedIds: expandedIds,
+          snackbarMessage: snackbarMessage,
+          retryAction: retryAction,
+        ),
         orElse: () => null,
       );
 
@@ -101,6 +103,8 @@ extension NoticeStateExtensions on NoticeState {
           snackbarMessage,
           retryAction,
           failedNoticeId,
+          undoNoticeId,
+          undoPreviousIsRead,
         ) =>
             NoticeData(
           notices: notices,
@@ -111,6 +115,8 @@ extension NoticeStateExtensions on NoticeState {
           snackbarMessage: snackbarMessage,
           retryAction: retryAction,
           failedNoticeId: failedNoticeId,
+          undoNoticeId: undoNoticeId,
+          undoPreviousIsRead: undoPreviousIsRead,
         ),
         orElse: () => null,
       );

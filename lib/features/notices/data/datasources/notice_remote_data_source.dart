@@ -18,6 +18,11 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
   }
 
   @override
+  Future<NoticeModel> markAsUnread(String id) async {
+    return mockApi.markAsUnread(id);
+  }
+
+  @override
   Future<int> markAllAsRead() async {
     return mockApi.markAllAsRead();
   }
@@ -27,5 +32,6 @@ class NoticeRemoteDataSourceImpl implements NoticeRemoteDataSource {
 abstract class NoticeRemoteDataSource {
   Future<List<NoticeModel>> getNotices({String? filter});
   Future<NoticeModel> markAsRead(String id);
+  Future<NoticeModel> markAsUnread(String id);
   Future<int> markAllAsRead();
 }

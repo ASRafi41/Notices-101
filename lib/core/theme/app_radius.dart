@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 /// Centralized border radius tokens for consistent rounded corners.
 class AppRadius {
   static const double xs = 4.0;

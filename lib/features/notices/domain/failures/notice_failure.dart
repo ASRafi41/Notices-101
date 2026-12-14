@@ -21,6 +21,14 @@ class NoticeMarkReadFailure extends NoticeFailure {
   final String? message;
 }
 
+/// Marking a single notice as unread failed.
+class NoticeMarkUnreadFailure extends NoticeFailure {
+  const NoticeMarkUnreadFailure({required this.noticeId, this.message});
+
+  final String noticeId;
+  final String? message;
+}
+
 /// Marking all notices as read failed.
 class NoticeMarkAllReadFailure extends NoticeFailure {
   const NoticeMarkAllReadFailure({this.message});

@@ -24,6 +24,10 @@ extension NoticeText on BuildContext {
   String get pullToRefresh => 'pullToRefresh'.tr();
   String get newBadge => 'newBadge'.tr();
   String get tapToCollapse => 'tapToCollapse'.tr();
+  String get markAsRead => 'markAsRead'.tr();
+  String get markAsUnread => 'markAsUnread'.tr();
+  String get attachment => 'attachment'.tr();
+  String get openAttachment => 'openAttachment'.tr();
 
   // Time formatting
   String get today => 'today'.tr();
