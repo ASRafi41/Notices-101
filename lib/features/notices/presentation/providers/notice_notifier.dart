@@ -62,7 +62,7 @@ class NoticeNotifier extends _$NoticeNotifier {
   /// Initialize the notifier: initialize repository, then load notices.
   Future<void> initialize() async {
     await _ensureInitialized();
-    if (!ref.mounted) return;
+    if (!ref.mounted || _stateEpoch > 0) return;
     await loadNotices();
   }
 
@@ -92,9 +92,13 @@ class NoticeNotifier extends _$NoticeNotifier {
     final preserveExpanded = filter == null || filter == state.filter;
     final previousExpanded =
         preserveExpanded ? Set<String>.from(state.expandedIds) : <String>{};
+    final loadingUnreadCount = _globalUnreadCount ?? state.unreadCount;
 
     final loadEpoch = ++_stateEpoch;
-    state = const NoticeState.loading();
+    state = NoticeState.loading(
+      filter: currentFilter,
+      unreadCount: loadingUnreadCount,
+    );
 
     try {
       await _ensureInitialized();
@@ -155,8 +159,9 @@ class NoticeNotifier extends _$NoticeNotifier {
     await loadNotices(filter: state.filter);
   }
 
-  /// Change filter and fetch.
+  /// Change filter and fetch. Ignores redundant taps while already loading the same filter.
   Future<void> setFilter(NoticeFilter filter) async {
+    if (state.isLoading && state.filter == filter) return;
     await loadNotices(filter: filter);
   }
 

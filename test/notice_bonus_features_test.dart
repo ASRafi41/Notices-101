@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,13 +13,35 @@ import 'package:notice_101/features/notices/presentation/providers/manual_provid
 import 'package:notice_101/features/notices/presentation/screens/notices_screen.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_attachment_chip.dart';
 import 'package:notice_101/features/notices/presentation/widgets/notice_card.dart';
+import 'package:notice_101/features/notices/presentation/widgets/notice_loading_state.dart';
+
+class _TestAssetLoader extends AssetLoader {
+  const _TestAssetLoader(this.translations);
+
+  final Map<String, Map<String, dynamic>> translations;
+
+  @override
+  Future<Map<String, dynamic>?> load(String path, Locale locale) async {
+    return translations[locale.languageCode];
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  late Map<String, Map<String, dynamic>> testTranslations;
+
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await EasyLocalization.ensureInitialized();
+    testTranslations = {
+      'en': jsonDecode(
+        File('assets/translations/en.json').readAsStringSync(),
+      ) as Map<String, dynamic>,
+      'bn': jsonDecode(
+        File('assets/translations/bn.json').readAsStringSync(),
+      ) as Map<String, dynamic>,
+    };
   });
 
   List<NoticeModel> createSampleModels() => const [
@@ -84,6 +109,7 @@ void main() {
         child: EasyLocalization(
           supportedLocales: const [Locale('en'), Locale('bn')],
           path: 'assets/translations',
+          assetLoader: _TestAssetLoader(testTranslations),
           fallbackLocale: const Locale('en'),
           startLocale: const Locale('en'),
           saveLocale: false,
@@ -99,15 +125,10 @@ void main() {
       ),
     );
 
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 25));
       if (find.byType(NoticeCard).evaluate().isNotEmpty) break;
     }
-    debugPrint('SCAFFOLD COUNT: ${find.byType(Scaffold).evaluate().length}');
-    debugPrint('TEXT COUNT: ${find.byType(Text).evaluate().length}');
     await tester.pumpAndSettle();
   }
 
@@ -151,6 +172,51 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Holiday notice'), findsWidgets);
+    });
+
+    testWidgets(
+        'Tapping a filter chip immediately marks it selected and shows skeleton until loaded',
+        (WidgetTester tester) async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.clear();
+      final mockApi = MockNoticeApi(
+        normalDelay: const Duration(milliseconds: 20),
+        initialNotices: createSampleModels(),
+      );
+
+      await pumpApp(tester, mockApi: mockApi, prefs: prefs);
+
+      // Slow down subsequent filter fetch using demoDelay (5s)
+      mockApi.useDemoDelay = true;
+
+      // Tap Exams chip and pump only 1 frame (well before 5s finishes)
+      await tester.tap(find.widgetWithText(FilterChip, 'Exams'));
+      await tester.pump();
+
+      final examsChip = tester.widget<FilterChip>(
+        find.widgetWithText(FilterChip, 'Exams'),
+      );
+      final allChip = tester.widget<FilterChip>(
+        find.widgetWithText(FilterChip, 'All'),
+      );
+      expect(examsChip.selected, isTrue);
+      expect(allChip.selected, isFalse);
+      expect(find.byType(NoticeLoadingState), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
+
+      // Complete the 5s demo delay
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoticeLoadingState), findsNothing);
+      expect(find.text('Exam reminder'), findsWidgets);
+      expect(find.text('Class rescheduled'), findsNothing);
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'Exams'))
+            .selected,
+        isTrue,
+      );
     });
 
     testWidgets(
@@ -262,21 +328,31 @@ void main() {
         },
       );
 
-      // Expand n_002 (has invalid url 'not-a-valid-url') -> no attachment chip
+      // Expand n_002 (has invalid url 'not-a-valid-url') -> no attachment chip inside n_002
       await tester.tap(find.byType(NoticeCard).at(1));
       await tester.pumpAndSettle();
-      expect(find.byType(NoticeAttachmentChip), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(NoticeCard).at(1),
+          matching: find.byType(NoticeAttachmentChip),
+        ),
+        findsNothing,
+      );
 
-      // Expand n_003 (has valid attachmentUrl) -> attachment chip appears
+      // Expand n_003 (has valid attachmentUrl) -> attachment chip appears inside n_003
       await tester.tap(find.byType(NoticeCard).at(2));
       await settleAsync(tester);
       await tester.pumpAndSettle();
 
-      expect(find.byType(NoticeAttachmentChip), findsOneWidget);
+      final n3Chip = find.descendant(
+        of: find.byType(NoticeCard).at(2),
+        matching: find.byType(NoticeAttachmentChip),
+      );
+      expect(n3Chip, findsOneWidget);
       expect(find.text('Attachment: exam-guide.pdf'), findsOneWidget);
 
       // Tap chip -> opens valid URI
-      await tester.tap(find.byType(NoticeAttachmentChip));
+      await tester.tap(n3Chip);
       await tester.pumpAndSettle();
       expect(
         launchedUri.toString(),
@@ -285,7 +361,7 @@ void main() {
 
       // Simulate launch error -> shows friendly localized snackbar
       shouldLaunchSucceed = false;
-      await tester.tap(find.byType(NoticeAttachmentChip));
+      await tester.tap(n3Chip);
       await tester.pumpAndSettle();
 
       expect(find.text("Couldn't open attachment link"), findsOneWidget);

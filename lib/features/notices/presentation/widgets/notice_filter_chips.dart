@@ -1,13 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:notice_101/core/theme/app_colors.dart';
 import 'package:notice_101/core/theme/app_spacing.dart';
 import 'package:notice_101/features/notices/presentation/providers/notice_notifier.dart';
 import 'package:notice_101/features/notices/presentation/providers/notice_state.dart';
 import 'localized_text.dart';
 
 /// Filter chips for All / Unread / Category.
+///
+/// Reflects the newly selected filter immediately on tap while the list
+/// displays the loading skeleton until notices finish loading.
 class NoticeFilterChips extends ConsumerWidget {
   const NoticeFilterChips({super.key});
+
+  String _labelFor(BuildContext context, NoticeFilter filter) {
+    switch (filter) {
+      case NoticeFilter.all:
+        return context.filterAll;
+      case NoticeFilter.unread:
+        return context.filterUnread;
+      case NoticeFilter.exams:
+        return context.filterExams;
+      case NoticeFilter.classes:
+        return context.filterClasses;
+      case NoticeFilter.general:
+        return context.filterGeneral;
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,35 +38,14 @@ class NoticeFilterChips extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Row(
         children: [
-          _FilterChip(
-            label: context.filterAll,
-            selected: currentFilter == NoticeFilter.all,
-            onTap: () => notifier.setFilter(NoticeFilter.all),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          _FilterChip(
-            label: context.filterUnread,
-            selected: currentFilter == NoticeFilter.unread,
-            onTap: () => notifier.setFilter(NoticeFilter.unread),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          _FilterChip(
-            label: context.filterExams,
-            selected: currentFilter == NoticeFilter.exams,
-            onTap: () => notifier.setFilter(NoticeFilter.exams),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          _FilterChip(
-            label: context.filterClasses,
-            selected: currentFilter == NoticeFilter.classes,
-            onTap: () => notifier.setFilter(NoticeFilter.classes),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          _FilterChip(
-            label: context.filterGeneral,
-            selected: currentFilter == NoticeFilter.general,
-            onTap: () => notifier.setFilter(NoticeFilter.general),
-          ),
+          for (var i = 0; i < NoticeFilter.values.length; i++) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            _FilterChip(
+              label: _labelFor(context, NoticeFilter.values[i]),
+              selected: currentFilter == NoticeFilter.values[i],
+              onTap: () => notifier.setFilter(NoticeFilter.values[i]),
+            ),
+          ],
         ],
       ),
     );
@@ -67,14 +65,28 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FilterChip(
-      label: Text(label),
+    final theme = Theme.of(context);
+
+    return Semantics(
       selected: selected,
-      onSelected: (_) => onTap(),
-      showCheckmark: false,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+      button: true,
+      label: label,
+      child: FilterChip(
+        label: Text(
+          label,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: selected ? Colors.white : theme.colorScheme.onSurface,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          ),
+        ),
+        selected: selected,
+        selectedColor: AppColors.primary,
+        onSelected: (_) => onTap(),
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xs,
+        ),
       ),
     );
   }

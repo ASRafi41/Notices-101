@@ -21,20 +21,19 @@ class NoticesAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
     return AppBar(
       title: Text(context.noticesListTitle),
-      centerTitle: true,
+      centerTitle: false,
       actions: [
         // Unread count badge
-        if (unreadCount > 0)
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.md),
-            child: Center(child: UnreadCountBadge(count: unreadCount)),
-          ),
+        // if (unreadCount > 0)
+        //   Padding(
+        //     padding: const EdgeInsets.only(right: AppSpacing.md),
+        //     child: Center(child: UnreadCountBadge(count: unreadCount)),
+        //   ),
         // Mark all read button
         if (unreadCount > 0)
-          IconButton(
-            icon: const Icon(Icons.done_all),
-            tooltip: context.markAllRead,
+          TextButton(
             onPressed: () => notifier.markAllAsRead(),
+            child: const Text("Mark all read", style: TextStyle(fontSize: 18)),
           ),
       ],
     );

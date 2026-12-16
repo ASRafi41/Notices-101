@@ -7,7 +7,10 @@ part 'notice_state.freezed.dart';
 /// Immutable state for the notice list screen.
 @freezed
 sealed class NoticeState with _$NoticeState {
-  const factory NoticeState.loading() = NoticeLoading;
+  const factory NoticeState.loading({
+    @Default(NoticeFilter.all) NoticeFilter filter,
+    @Default(0) int unreadCount,
+  }) = NoticeLoading;
 
   const factory NoticeState.data({
     required List<Notice> notices,
@@ -57,28 +60,28 @@ extension NoticeStateExtensions on NoticeState {
         data: (notices, _, _, _, _, _, _, _, _, _) => notices,
         empty: (_) => [],
         error: (_, _, _, _, _) => [],
-        loading: () => [],
+        loading: (_, _) => [],
       );
 
   int get unreadCount => when(
         data: (_, unreadCount, _, _, _, _, _, _, _, _) => unreadCount,
         empty: (_) => 0,
         error: (_, _, _, _, _) => 0,
-        loading: () => 0,
+        loading: (_, unreadCount) => unreadCount,
       );
 
   NoticeFilter get filter => when(
         data: (_, _, filter, _, _, _, _, _, _, _) => filter,
         empty: (filter) => filter,
         error: (_, filter, _, _, _) => filter,
-        loading: () => NoticeFilter.all,
+        loading: (filter, _) => filter,
       );
 
   Set<String> get expandedIds => when(
         data: (_, _, _, expandedIds, _, _, _, _, _, _) => expandedIds,
         empty: (_) => <String>{},
         error: (_, _, expandedIds, _, _) => expandedIds,
-        loading: () => <String>{},
+        loading: (_, _) => <String>{},
       );
 
   NoticeError? get asError => maybeWhen(
