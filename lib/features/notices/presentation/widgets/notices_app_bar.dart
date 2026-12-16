@@ -1,12 +1,13 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:notice_101/features/notices/presentation/providers/notice_state.dart';
 import 'package:notice_101/core/theme/app_spacing.dart';
+import 'package:notice_101/features/notices/presentation/providers/notice_state.dart';
+
 import '../providers/notice_notifier.dart';
 import 'localized_text.dart';
-import 'unread_count_badge.dart';
 
-/// App bar for the Notices screen.
+/// Clean App bar for the Notices screen displaying title with unread badge and Mark all read button.
 class NoticesAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const NoticesAppBar({super.key});
 
@@ -15,6 +16,8 @@ class NoticesAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Subscribe to EasyLocalization locale changes so title and actions auto-update.
+    context.locale;
     final state = ref.watch(noticeProvider);
     final unreadCount = state.unreadCount;
     final notifier = ref.read(noticeProvider.notifier);
@@ -23,18 +26,24 @@ class NoticesAppBar extends ConsumerWidget implements PreferredSizeWidget {
       title: Text(context.noticesListTitle),
       centerTitle: false,
       actions: [
-        // Unread count badge
-        // if (unreadCount > 0)
-        //   Padding(
-        //     padding: const EdgeInsets.only(right: AppSpacing.md),
-        //     child: Center(child: UnreadCountBadge(count: unreadCount)),
-        //   ),
-        // Mark all read button
         if (unreadCount > 0)
-          TextButton(
+          TextButton.icon(
             onPressed: () => notifier.markAllAsRead(),
-            child: const Text("Mark all read", style: TextStyle(fontSize: 18)),
+            icon: const Icon(
+              Icons.done_all,
+              color: Color(0xFF0891B2),
+              size: 18,
+            ),
+            label: Text(
+              context.markAllRead,
+              style: const TextStyle(
+                color: Color(0xFF0891B2),
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
           ),
+        const SizedBox(width: AppSpacing.xs),
       ],
     );
   }

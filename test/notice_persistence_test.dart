@@ -104,30 +104,32 @@ void main() {
       container.dispose();
     });
 
-    test('Read one notice and restart - persists and restores read state',
-        () async {
-      await waitUntilLoaded(container);
+    test(
+      'Read one notice and restart - persists and restores read state',
+      () async {
+        await waitUntilLoaded(container);
 
-      await container.read(noticeProvider.notifier).markAsRead('n_001');
+        await container.read(noticeProvider.notifier).markAsRead('n_001');
 
-      final flags = prefs.getString('notice_read_flags');
-      expect(flags, isNotNull);
-      expect(jsonDecode(flags!)['n_001'], true);
+        final flags = prefs.getString('notice_read_flags');
+        expect(flags, isNotNull);
+        expect(jsonDecode(flags!)['n_001'], true);
 
-      // Simulate restart with fresh in-memory MockNoticeApi
-      final restartedContainer = createContainer();
-      await waitUntilLoaded(restartedContainer);
+        // Simulate restart with fresh in-memory MockNoticeApi
+        final restartedContainer = createContainer();
+        await waitUntilLoaded(restartedContainer);
 
-      final restoredData =
-          restartedContainer.read(noticeProvider) as NoticeData;
-      expect(
-        restoredData.notices.firstWhere((n) => n.id == 'n_001').isRead,
-        true,
-      );
-      expect(restoredData.unreadCount, 1);
+        final restoredData =
+            restartedContainer.read(noticeProvider) as NoticeData;
+        expect(
+          restoredData.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          true,
+        );
+        expect(restoredData.unreadCount, 1);
 
-      restartedContainer.dispose();
-    });
+        restartedContainer.dispose();
+      },
+    );
 
     test('Read multiple notices and restart - all persist', () async {
       await waitUntilLoaded(container);
@@ -213,44 +215,57 @@ void main() {
       freshContainer.dispose();
     });
 
-    test('Startup reconciliation - local flags override server unread',
-        () async {
-      await prefs.setString('notice_read_flags', jsonEncode({'n_001': true}));
+    test(
+      'Startup reconciliation - local flags override server unread',
+      () async {
+        await prefs.setString('notice_read_flags', jsonEncode({'n_001': true}));
 
-      final reconContainer = createContainer();
-      await waitUntilLoaded(reconContainer);
+        final reconContainer = createContainer();
+        await waitUntilLoaded(reconContainer);
 
-      final dataState = reconContainer.read(noticeProvider) as NoticeData;
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_001').isRead, true);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_002').isRead, true);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_003').isRead, false);
+        final dataState = reconContainer.read(noticeProvider) as NoticeData;
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          true,
+        );
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_002').isRead,
+          true,
+        );
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_003').isRead,
+          false,
+        );
 
-      reconContainer.dispose();
-    });
+        reconContainer.dispose();
+      },
+    );
 
-    test('Mark read notice as unread and restart - persists explicit unread',
-        () async {
-      await waitUntilLoaded(container);
+    test(
+      'Mark read notice as unread and restart - persists explicit unread',
+      () async {
+        await waitUntilLoaded(container);
 
-      // n_002 starts read=true on the mock server; swipe/mark it unread
-      await container.read(noticeProvider.notifier).markAsUnread('n_002');
+        // n_002 starts read=true on the mock server; swipe/mark it unread
+        await container.read(noticeProvider.notifier).markAsUnread('n_002');
 
-      final flags = prefs.getString('notice_read_flags');
-      expect(flags, isNotNull);
-      expect(jsonDecode(flags!)['n_002'], false);
+        final flags = prefs.getString('notice_read_flags');
+        expect(flags, isNotNull);
+        expect(jsonDecode(flags!)['n_002'], false);
 
-      final restartedContainer = createContainer();
-      await waitUntilLoaded(restartedContainer);
+        final restartedContainer = createContainer();
+        await waitUntilLoaded(restartedContainer);
 
-      final restoredData =
-          restartedContainer.read(noticeProvider) as NoticeData;
-      expect(
-        restoredData.notices.firstWhere((n) => n.id == 'n_002').isRead,
-        false,
-      );
-      expect(restoredData.unreadCount, 3);
+        final restoredData =
+            restartedContainer.read(noticeProvider) as NoticeData;
+        expect(
+          restoredData.notices.firstWhere((n) => n.id == 'n_002').isRead,
+          false,
+        );
+        expect(restoredData.unreadCount, 3);
 
-      restartedContainer.dispose();
-    });
+        restartedContainer.dispose();
+      },
+    );
   });
 }

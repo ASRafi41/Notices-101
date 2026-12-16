@@ -264,6 +264,38 @@ void main() {
       expect(dataState.expandedIds.contains('n_001'), false);
     });
 
+    test('Only one notice can be expanded at a time', () async {
+      container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      final notifier = container.read(noticeProvider.notifier);
+      notifier.toggleExpanded('n_001');
+      var dataState = container.read(noticeProvider) as NoticeData;
+      expect(dataState.expandedIds, {'n_001'});
+
+      notifier.toggleExpanded('n_002');
+      dataState = container.read(noticeProvider) as NoticeData;
+      expect(dataState.expandedIds, {'n_002'});
+    });
+
+    test('Refresh clears previously expanded notices', () async {
+      container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+      await Future.delayed(const Duration(milliseconds: 50));
+
+      final notifier = container.read(noticeProvider.notifier);
+      notifier.toggleExpanded('n_001');
+      expect(
+        (container.read(noticeProvider) as NoticeData).expandedIds,
+        {'n_001'},
+      );
+
+      await notifier.refresh();
+      expect(
+        (container.read(noticeProvider) as NoticeData).expandedIds,
+        isEmpty,
+      );
+    });
+
     test('Mark as read optimistic update', () async {
       container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
       await Future.delayed(const Duration(milliseconds: 50));
@@ -286,28 +318,33 @@ void main() {
       expect(dataState.notices.every((n) => n.isRead), true);
     });
 
-    test('Rollback on mark as read failure keeps list and restores unread state',
-        () async {
-      mockApi.failNextIndividualSave = true;
+    test(
+      'Rollback on mark as read failure keeps list and restores unread state',
+      () async {
+        mockApi.failNextIndividualSave = true;
 
-      container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
-      await Future.delayed(const Duration(milliseconds: 50));
+        container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+        await Future.delayed(const Duration(milliseconds: 50));
 
-      final notifier = container.read(noticeProvider.notifier);
-      notifier.toggleExpanded('n_001');
-      await notifier.markAsRead('n_001');
+        final notifier = container.read(noticeProvider.notifier);
+        notifier.toggleExpanded('n_001');
+        await notifier.markAsRead('n_001');
 
-      final state = container.read(noticeProvider);
-      expect(state, isA<NoticeData>());
+        final state = container.read(noticeProvider);
+        expect(state, isA<NoticeData>());
 
-      final dataState = state as NoticeData;
-      expect(dataState.unreadCount, 2);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_001').isRead, false);
-      expect(dataState.expandedIds.contains('n_001'), true);
-      expect(dataState.snackbarFailure, isA<NoticeMarkReadFailure>());
-      expect(dataState.snackbarMessage, 'couldNotMarkRead');
-      expect(dataState.retryAction, 'retryMarkRead');
-      expect(dataState.failedNoticeId, 'n_001');
-    });
+        final dataState = state as NoticeData;
+        expect(dataState.unreadCount, 2);
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          false,
+        );
+        expect(dataState.expandedIds.contains('n_001'), true);
+        expect(dataState.snackbarFailure, isA<NoticeMarkReadFailure>());
+        expect(dataState.snackbarMessage, 'couldNotMarkRead');
+        expect(dataState.retryAction, 'retryMarkRead');
+        expect(dataState.failedNoticeId, 'n_001');
+      },
+    );
   });
 }

@@ -1,16 +1,12 @@
-/// Use case to fetch notices, optionally filtered by category or read status.
-///
-/// Pure Dart, no Flutter, no Dio dependencies.
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/domain/entities/notice_category.dart';
 import 'package:notice_101/features/notices/domain/repositories/notice_repository.dart';
 
-enum NoticeFilterType {
-  all,
-  unread,
-  category,
-}
+enum NoticeFilterType { all, unread, category }
 
+/// Use case to fetch notices, optionally filtered by category or read status.
+///
+/// Pure Dart, no Flutter, no Dio dependencies.
 class GetNotices {
   const GetNotices();
 
@@ -30,7 +26,6 @@ class GetNotices {
             ? notices.where((n) => n.category == category).toList()
             : notices;
       case NoticeFilterType.all:
-      default:
         return notices;
     }
   }

@@ -1,4 +1,4 @@
-import 'package:riverpod/riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:notice_101/features/notices/data/datasources/mock_notice_api.dart';
@@ -26,7 +26,9 @@ final noticeRemoteDataSourceProvider = Provider<NoticeRemoteDataSource>((ref) {
 
 /// SharedPreferences provider — overridden in main.dart and tests.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('SharedPreferences must be overridden in ProviderScope');
+  throw UnimplementedError(
+    'SharedPreferences must be overridden in ProviderScope',
+  );
 });
 
 /// Local data source provider.

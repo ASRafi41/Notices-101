@@ -22,7 +22,8 @@ class NoticeList extends ConsumerWidget {
     return NoticeSnackbar(
       child: state.when(
         loading: (_, __) => const NoticeLoadingState(),
-        data: (notices, _, _, _, _, _, _, _, _, _) => _buildDataList(ref, notices),
+        data: (notices, _, _, _, _, _, _, _, _, _) =>
+            _buildDataList(ref, notices),
         empty: (filter) => NoticeEmptyState(
           filter: filter,
           onRefresh: () => ref.read(noticeProvider.notifier).refresh(),
@@ -41,7 +42,10 @@ class NoticeList extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () => notifier.refresh(),
       child: ListView.builder(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+        padding: const EdgeInsets.only(
+          top: AppSpacing.sm,
+          bottom: AppSpacing.xl,
+        ),
         itemCount: notices.length,
         itemBuilder: (_, index) => NoticeCard(notice: notices[index]),
       ),

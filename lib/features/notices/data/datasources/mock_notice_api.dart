@@ -14,6 +14,7 @@ class MockNoticeApi {
     this.normalDelay = const Duration(milliseconds: 500),
     this.demoDelay = const Duration(seconds: 5),
     this.useDemoDelay = false,
+    this.emptyNextLoad = false,
     this.failNextLoad = false,
     this.failNextIndividualSave = false,
     this.failNextReadAllSave = false,
@@ -35,7 +36,8 @@ class MockNoticeApi {
   /// Use 5s demo delay instead of 500ms.
   bool useDemoDelay = false;
 
-  /// One-time failure switches.
+  /// One-time demo/failure switches.
+  bool emptyNextLoad = false;
   bool failNextLoad = false;
   bool failNextIndividualSave = false;
   bool failNextReadAllSave = false;
@@ -52,8 +54,11 @@ class MockNoticeApi {
 
   Future<void> _loadMockData() async {
     try {
-      final jsonString = await rootBundle.loadString('assets/mock/notices.json');
-      final Map<String, dynamic> jsonMap = jsonDecode(jsonString) as Map<String, dynamic>;
+      final jsonString = await rootBundle.loadString(
+        'assets/mock/notices.json',
+      );
+      final Map<String, dynamic> jsonMap =
+          jsonDecode(jsonString) as Map<String, dynamic>;
       final List<dynamic> noticesJson = jsonMap['notices'] as List<dynamic>;
       _notices = noticesJson
           .map((e) => NoticeModel.fromJson(e as Map<String, dynamic>))
@@ -75,6 +80,11 @@ class MockNoticeApi {
         error: 'Mock load failure',
         type: DioExceptionType.connectionError,
       );
+    }
+
+    if (emptyNextLoad) {
+      emptyNextLoad = false;
+      return const [];
     }
 
     List<NoticeModel> filtered = _notices;
@@ -171,6 +181,11 @@ class MockNoticeApi {
 
   /// Reset to initial state (for testing).
   Future<void> reset() async {
+    useDemoDelay = false;
+    emptyNextLoad = false;
+    failNextLoad = false;
+    failNextIndividualSave = false;
+    failNextReadAllSave = false;
     _notices.clear();
     _initFuture = _loadMockData();
     await _initFuture;

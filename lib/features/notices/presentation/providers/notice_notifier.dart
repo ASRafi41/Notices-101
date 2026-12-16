@@ -53,7 +53,8 @@ class NoticeNotifier extends _$NoticeNotifier {
   GetNotices get _getNotices => ref.read(getNoticesProvider);
   MarkNoticeAsRead get _markAsRead => ref.read(markNoticeAsReadProvider);
   MarkNoticeAsUnread get _markAsUnread => ref.read(markNoticeAsUnreadProvider);
-  MarkAllNoticesAsRead get _markAllRead => ref.read(markAllNoticesAsReadProvider);
+  MarkAllNoticesAsRead get _markAllRead =>
+      ref.read(markAllNoticesAsReadProvider);
 
   Future<void> _ensureInitialized() {
     return _initFuture ??= _repository.initialize();
@@ -89,9 +90,6 @@ class NoticeNotifier extends _$NoticeNotifier {
   Future<void> loadNotices({NoticeFilter? filter}) async {
     if (!ref.mounted) return;
     final currentFilter = filter ?? state.filter;
-    final preserveExpanded = filter == null || filter == state.filter;
-    final previousExpanded =
-        preserveExpanded ? Set<String>.from(state.expandedIds) : <String>{};
     final loadingUnreadCount = _globalUnreadCount ?? state.unreadCount;
 
     final loadEpoch = ++_stateEpoch;
@@ -123,10 +121,9 @@ class NoticeNotifier extends _$NoticeNotifier {
         return;
       }
 
-      final visibleIds = notices.map((n) => n.id).toSet();
-      final expandedIds = previousExpanded.intersection(visibleIds);
       final visibleUnreadCount = notices.where((n) => !n.isRead).length;
-      final effectiveUnreadCount = currentFilter == NoticeFilter.all ||
+      final effectiveUnreadCount =
+          currentFilter == NoticeFilter.all ||
               currentFilter == NoticeFilter.unread
           ? visibleUnreadCount
           : (_globalUnreadCount ?? visibleUnreadCount);
@@ -135,21 +132,21 @@ class NoticeNotifier extends _$NoticeNotifier {
         notices: notices,
         unreadCount: effectiveUnreadCount,
         filter: currentFilter,
-        expandedIds: expandedIds,
+        expandedIds: const {},
       );
     } on NoticeFailure catch (e) {
       if (!ref.mounted || loadEpoch != _stateEpoch) return;
       state = NoticeState.error(
         failure: e,
         filter: currentFilter,
-        expandedIds: previousExpanded,
+        expandedIds: const {},
       );
     } catch (e) {
       if (!ref.mounted || loadEpoch != _stateEpoch) return;
       state = NoticeState.error(
         failure: NoticeFetchFailure(message: e.toString()),
         filter: currentFilter,
-        expandedIds: previousExpanded,
+        expandedIds: const {},
       );
     }
   }
@@ -165,20 +162,16 @@ class NoticeNotifier extends _$NoticeNotifier {
     await loadNotices(filter: filter);
   }
 
-  /// Toggle notice expanded state.
+  /// Toggle notice expanded state (only one notice expanded at a time).
   void toggleExpanded(String noticeId) {
     final current = state;
     if (current is NoticeData) {
-      final newExpanded = Set<String>.from(current.expandedIds);
-      if (!newExpanded.add(noticeId)) {
-        newExpanded.remove(noticeId);
-      }
+      final isCurrentlyExpanded = current.expandedIds.contains(noticeId);
+      final newExpanded = isCurrentlyExpanded ? <String>{} : <String>{noticeId};
       state = current.copyWith(expandedIds: newExpanded);
     } else if (current is NoticeError) {
-      final newExpanded = Set<String>.from(current.expandedIds);
-      if (!newExpanded.add(noticeId)) {
-        newExpanded.remove(noticeId);
-      }
+      final isCurrentlyExpanded = current.expandedIds.contains(noticeId);
+      final newExpanded = isCurrentlyExpanded ? <String>{} : <String>{noticeId};
       state = current.copyWith(expandedIds: newExpanded);
     }
   }
@@ -277,7 +270,8 @@ class NoticeNotifier extends _$NoticeNotifier {
     if (current is! NoticeData) return;
 
     final targetIndex = current.notices.indexWhere((n) => n.id == noticeId);
-    if (targetIndex == -1 || current.notices[targetIndex].isRead == targetIsRead) {
+    if (targetIndex == -1 ||
+        current.notices[targetIndex].isRead == targetIsRead) {
       return;
     }
 
@@ -303,8 +297,11 @@ class NoticeNotifier extends _$NoticeNotifier {
       return n.id == noticeId ? n.withRead(targetIsRead) : n;
     }).toList();
     final delta = targetIsRead ? -1 : 1;
-    final newUnreadCount =
-        _computeUnreadAfterDelta(current, updatedNotices, delta);
+    final newUnreadCount = _computeUnreadAfterDelta(
+      current,
+      updatedNotices,
+      delta,
+    );
 
     state = current.copyWith(
       notices: updatedNotices,
@@ -340,7 +337,10 @@ class NoticeNotifier extends _$NoticeNotifier {
         previousIsRead,
         targetIsRead
             ? NoticeMarkReadFailure(noticeId: noticeId, message: e.toString())
-            : NoticeMarkUnreadFailure(noticeId: noticeId, message: e.toString()),
+            : NoticeMarkUnreadFailure(
+                noticeId: noticeId,
+                message: e.toString(),
+              ),
       );
     } finally {
       if (_inFlightNoticeWrites[noticeId] == writeFuture) {
@@ -367,24 +367,26 @@ class NoticeNotifier extends _$NoticeNotifier {
     final currentlyRead = currentNoticeIdx >= 0
         ? latest.notices[currentNoticeIdx].isRead
         : !restoreIsRead;
-    final delta = currentlyRead == restoreIsRead
-        ? 0
-        : (restoreIsRead ? -1 : 1);
+    final delta = currentlyRead == restoreIsRead ? 0 : (restoreIsRead ? -1 : 1);
 
     final rolledBackNotices = latest.notices.map((n) {
       return n.id == noticeId ? n.withRead(restoreIsRead) : n;
     }).toList();
 
-    final restoredUnreadCount =
-        _computeUnreadAfterDelta(latest, rolledBackNotices, delta);
+    final restoredUnreadCount = _computeUnreadAfterDelta(
+      latest,
+      rolledBackNotices,
+      delta,
+    );
     final wasMarkingRead = operation.type == 'markAsRead';
 
     state = latest.copyWith(
       notices: rolledBackNotices,
       unreadCount: restoredUnreadCount,
       snackbarFailure: failure,
-      snackbarMessage:
-          wasMarkingRead ? 'couldNotMarkRead' : 'couldNotMarkUnread',
+      snackbarMessage: wasMarkingRead
+          ? 'couldNotMarkRead'
+          : 'couldNotMarkUnread',
       retryAction: wasMarkingRead ? 'retryMarkRead' : 'retryMarkUnread',
       failedNoticeId: noticeId,
       undoNoticeId: null,
@@ -411,7 +413,9 @@ class NoticeNotifier extends _$NoticeNotifier {
     _pendingOperations[token] = operation;
 
     final idx = current.notices.indexWhere((n) => n.id == noticeId);
-    final currentlyRead = idx >= 0 ? current.notices[idx].isRead : !previousIsRead;
+    final currentlyRead = idx >= 0
+        ? current.notices[idx].isRead
+        : !previousIsRead;
     final delta = currentlyRead == previousIsRead
         ? 0
         : (previousIsRead ? -1 : 1);
@@ -462,7 +466,10 @@ class NoticeNotifier extends _$NoticeNotifier {
         !previousIsRead,
         previousIsRead
             ? NoticeMarkReadFailure(noticeId: noticeId, message: e.toString())
-            : NoticeMarkUnreadFailure(noticeId: noticeId, message: e.toString()),
+            : NoticeMarkUnreadFailure(
+                noticeId: noticeId,
+                message: e.toString(),
+              ),
       );
     } finally {
       if (_inFlightNoticeWrites[noticeId] == undoFuture) {
@@ -496,8 +503,9 @@ class NoticeNotifier extends _$NoticeNotifier {
     final current = state;
     if (current is! NoticeData) return;
 
-    final hasBatchOp =
-        _pendingOperations.values.any((op) => op.type == 'markAllAsRead');
+    final hasBatchOp = _pendingOperations.values.any(
+      (op) => op.type == 'markAllAsRead',
+    );
     if (hasBatchOp) return;
 
     // Supersede any pending individual operations so they cannot stale-rollback.
@@ -521,7 +529,9 @@ class NoticeNotifier extends _$NoticeNotifier {
     final previousVisibleUnread = current.unreadCount;
 
     _globalUnreadCount = 0;
-    final updatedNotices = current.notices.map((n) => n.withRead(true)).toList();
+    final updatedNotices = current.notices
+        .map((n) => n.withRead(true))
+        .toList();
     state = current.copyWith(
       notices: updatedNotices,
       unreadCount: 0,
@@ -582,9 +592,10 @@ class NoticeNotifier extends _$NoticeNotifier {
     }).toList();
 
     final restoredUnread =
-        (latest.filter == NoticeFilter.all || latest.filter == NoticeFilter.unread)
-            ? rolledBackNotices.where((n) => !n.isRead).length
-            : (previousGlobalUnread ?? previousVisibleUnread);
+        (latest.filter == NoticeFilter.all ||
+            latest.filter == NoticeFilter.unread)
+        ? rolledBackNotices.where((n) => !n.isRead).length
+        : (previousGlobalUnread ?? previousVisibleUnread);
 
     state = latest.copyWith(
       notices: rolledBackNotices,
@@ -628,5 +639,19 @@ class NoticeNotifier extends _$NoticeNotifier {
       }
     }
     await loadNotices(filter: state.filter);
+  }
+
+  /// Reset all user data (local read flags, expanded state, pending ops, mock API)
+  /// back to a fresh-install state.
+  Future<void> resetDemo() async {
+    _pendingOperations.clear();
+    _inFlightNoticeWrites.clear();
+    _globalUnreadCount = null;
+    _stateEpoch++;
+    state = const NoticeState.loading(filter: NoticeFilter.all, unreadCount: 0);
+
+    await ref.read(noticeLocalDataSourceProvider).clearReadFlags();
+    await ref.read(mockNoticeApiProvider).reset();
+    await loadNotices(filter: NoticeFilter.all);
   }
 }

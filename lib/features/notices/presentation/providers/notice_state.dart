@@ -25,9 +25,7 @@ sealed class NoticeState with _$NoticeState {
     bool? undoPreviousIsRead,
   }) = NoticeData;
 
-  const factory NoticeState.empty({
-    required NoticeFilter filter,
-  }) = NoticeEmpty;
+  const factory NoticeState.empty({required NoticeFilter filter}) = NoticeEmpty;
 
   const factory NoticeState.error({
     required NoticeFailure failure,
@@ -57,47 +55,48 @@ extension NoticeStateExtensions on NoticeState {
   bool get isError => this is NoticeError;
 
   List<Notice> get notices => when(
-        data: (notices, _, _, _, _, _, _, _, _, _) => notices,
-        empty: (_) => [],
-        error: (_, _, _, _, _) => [],
-        loading: (_, _) => [],
-      );
+    data: (notices, _, _, _, _, _, _, _, _, _) => notices,
+    empty: (_) => [],
+    error: (_, _, _, _, _) => [],
+    loading: (_, _) => [],
+  );
 
   int get unreadCount => when(
-        data: (_, unreadCount, _, _, _, _, _, _, _, _) => unreadCount,
-        empty: (_) => 0,
-        error: (_, _, _, _, _) => 0,
-        loading: (_, unreadCount) => unreadCount,
-      );
+    data: (_, unreadCount, _, _, _, _, _, _, _, _) => unreadCount,
+    empty: (_) => 0,
+    error: (_, _, _, _, _) => 0,
+    loading: (_, unreadCount) => unreadCount,
+  );
 
   NoticeFilter get filter => when(
-        data: (_, _, filter, _, _, _, _, _, _, _) => filter,
-        empty: (filter) => filter,
-        error: (_, filter, _, _, _) => filter,
-        loading: (filter, _) => filter,
-      );
+    data: (_, _, filter, _, _, _, _, _, _, _) => filter,
+    empty: (filter) => filter,
+    error: (_, filter, _, _, _) => filter,
+    loading: (filter, _) => filter,
+  );
 
   Set<String> get expandedIds => when(
-        data: (_, _, _, expandedIds, _, _, _, _, _, _) => expandedIds,
-        empty: (_) => <String>{},
-        error: (_, _, expandedIds, _, _) => expandedIds,
-        loading: (_, _) => <String>{},
-      );
+    data: (_, _, _, expandedIds, _, _, _, _, _, _) => expandedIds,
+    empty: (_) => <String>{},
+    error: (_, _, expandedIds, _, _) => expandedIds,
+    loading: (_, _) => <String>{},
+  );
 
   NoticeError? get asError => maybeWhen(
-        error: (failure, filter, expandedIds, snackbarMessage, retryAction) =>
-            NoticeError(
+    error: (failure, filter, expandedIds, snackbarMessage, retryAction) =>
+        NoticeError(
           failure: failure,
           filter: filter,
           expandedIds: expandedIds,
           snackbarMessage: snackbarMessage,
           retryAction: retryAction,
         ),
-        orElse: () => null,
-      );
+    orElse: () => null,
+  );
 
   NoticeData? get asData => maybeWhen(
-        data: (
+    data:
+        (
           notices,
           unreadCount,
           filter,
@@ -108,8 +107,7 @@ extension NoticeStateExtensions on NoticeState {
           failedNoticeId,
           undoNoticeId,
           undoPreviousIsRead,
-        ) =>
-            NoticeData(
+        ) => NoticeData(
           notices: notices,
           unreadCount: unreadCount,
           filter: filter,
@@ -121,6 +119,6 @@ extension NoticeStateExtensions on NoticeState {
           undoNoticeId: undoNoticeId,
           undoPreviousIsRead: undoPreviousIsRead,
         ),
-        orElse: () => null,
-      );
+    orElse: () => null,
+  );
 }

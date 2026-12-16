@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
-import 'app_text_styles.dart';
 import 'app_spacing.dart';
+import 'app_text_styles.dart';
 
 /// App theme configuration with light and dark mode support.
 class AppTheme {
@@ -17,7 +17,7 @@ class AppTheme {
       backgroundColor: AppColors.lightBackground,
       foregroundColor: AppColors.lightOnSurface,
       elevation: 0,
-      centerTitle: true,
+      centerTitle: false,
       titleTextStyle: AppTextStyles.lightHeadlineMedium,
     ),
     cardTheme: CardThemeData(
@@ -50,11 +50,11 @@ class AppTheme {
       bodySmall: AppTextStyles.lightBodySmall,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: AppColors.error,
-      contentTextStyle: AppTextStyles.lightBodyMedium.copyWith(
+      backgroundColor: AppColors.darkSurface,
+      contentTextStyle: AppTextStyles.darkBodyMedium.copyWith(
         color: Colors.white,
       ),
-      actionTextColor: Colors.white,
+      actionTextColor: const Color(0xFFF59E0B),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.md),
@@ -65,18 +65,6 @@ class AppTheme {
       thickness: 1,
       space: AppSpacing.md,
     ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: AppColors.lightSurface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-    ),
   );
 
   static ThemeData dark = ThemeData(
@@ -85,13 +73,15 @@ class AppTheme {
     colorScheme: ColorScheme.fromSeed(
       seedColor: AppColors.primary,
       brightness: Brightness.dark,
+      surface: AppColors.darkSurfaceColor,
+      onSurface: AppColors.darkOnSurface,
     ),
     scaffoldBackgroundColor: AppColors.darkBackground,
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.darkBackground,
       foregroundColor: AppColors.darkOnSurface,
       elevation: 0,
-      centerTitle: true,
+      centerTitle: false,
       titleTextStyle: AppTextStyles.darkHeadlineMedium,
     ),
     cardTheme: CardThemeData(
@@ -103,7 +93,7 @@ class AppTheme {
       margin: const EdgeInsets.all(AppSpacing.sm),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: AppColors.darkSurface,
+      backgroundColor: const Color(0xFF1C3A48),
       selectedColor: AppColors.primary,
       labelStyle: AppTextStyles.darkBodyMedium,
       secondaryLabelStyle: AppTextStyles.darkBodyMedium.copyWith(
@@ -124,11 +114,11 @@ class AppTheme {
       bodySmall: AppTextStyles.darkBodySmall,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: AppColors.error,
+      backgroundColor: AppColors.darkSurfaceColor,
       contentTextStyle: AppTextStyles.darkBodyMedium.copyWith(
         color: Colors.white,
       ),
-      actionTextColor: Colors.white,
+      actionTextColor: const Color(0xFFF59E0B),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.md),
@@ -138,18 +128,6 @@ class AppTheme {
       color: AppColors.darkOnSurface.withValues(alpha: 0.12),
       thickness: 1,
       space: AppSpacing.md,
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: AppColors.darkSurface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
     ),
   );
 }

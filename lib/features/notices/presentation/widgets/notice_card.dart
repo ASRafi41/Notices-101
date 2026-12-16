@@ -2,17 +2,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:notice_101/core/theme/app_radius.dart';
 import 'package:notice_101/core/theme/app_spacing.dart';
 import 'package:notice_101/features/notices/domain/entities/notice.dart';
 import 'package:notice_101/features/notices/presentation/providers/notice_notifier.dart';
 import 'package:notice_101/features/notices/presentation/providers/notice_state.dart';
+
 import 'localized_text.dart';
 import 'notice_attachment_chip.dart';
-import 'notice_category_label.dart';
 
-/// Expandable notice card with swipe-to-toggle read/unread and attachment support.
-/// Tapping expands in place to show full text and marks unread notices as read.
+/// Expandable notice card matching wireframe layout.
 class NoticeCard extends ConsumerWidget {
   final Notice notice;
 
@@ -28,13 +26,10 @@ class NoticeCard extends ConsumerWidget {
     final hasValidAttachment =
         parseValidAttachmentUri(notice.attachmentUrl) != null;
 
-    // Direction matches current state to prevent accidental opposite gestures:
-    // swipe right (startToEnd) marks read, swipe left (endToStart) marks unread.
     final swipeDirection = isRead
         ? DismissDirection.endToStart
         : DismissDirection.startToEnd;
-    final swipeActionLabel =
-        isRead ? context.markAsUnread : context.markAsRead;
+    final swipeActionLabel = isRead ? context.markAsUnread : context.markAsRead;
 
     return Semantics(
       customSemanticsActions: {
@@ -119,11 +114,14 @@ class _SwipeActionBackground extends StatelessWidget {
     final isLeft = alignment == Alignment.centerLeft;
 
     return Container(
-      margin: const EdgeInsets.all(AppSpacing.sm),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(16),
       ),
       alignment: alignment,
       child: Row(
@@ -156,6 +154,51 @@ class _SwipeActionBackground extends StatelessWidget {
   }
 }
 
+class _NoticeCategoryIcon extends StatelessWidget {
+  final String category;
+  final bool isRead;
+
+  const _NoticeCategoryIcon({required this.category, required this.isRead});
+
+  @override
+  Widget build(BuildContext context) {
+    IconData iconData;
+    switch (category) {
+      case 'exams':
+        iconData = Icons.campaign_rounded;
+        break;
+      case 'classes':
+        iconData = Icons.videocam_rounded;
+        break;
+      case 'general':
+      default:
+        iconData = Icons.notifications_active_rounded;
+        break;
+    }
+
+    final theme = Theme.of(context);
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: isRead
+            ? theme.colorScheme.onSurface.withValues(alpha: 0.06)
+            : const Color(0xFFE6F6FA),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Center(
+        child: Icon(
+          iconData,
+          color: isRead
+              ? theme.colorScheme.onSurface.withValues(alpha: 0.35)
+              : const Color(0xFF0891B2),
+          size: 24,
+        ),
+      ),
+    );
+  }
+}
+
 class _CollapsedCard extends StatelessWidget {
   final Notice notice;
   final bool hasValidAttachment;
@@ -171,104 +214,110 @@ class _CollapsedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isRead = notice.isRead;
+    final isBn = context.locale.languageCode == 'bn';
+    final title = isBn ? notice.titleBn : notice.titleEn;
+    final categoryLabel = context.categoryLabel(notice.category.value);
+    final timeStr = formatPublishedAt(context, notice.publishedAt);
 
-    return Card(
-      margin: const EdgeInsets.all(AppSpacing.sm),
-      elevation: isRead ? 0 : 1,
-      color: isRead
-          ? theme.colorScheme.surface.withValues(alpha: 0.5)
-          : theme.colorScheme.surface,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top row: Category chip + Attachment icon + Time
-              Row(
-                children: [
-                  NoticeCategoryLabel(
-                    category: notice.category.value,
-                    isRead: isRead,
-                  ),
-                  const Spacer(),
-                  if (hasValidAttachment) ...[
-                    Icon(
-                      Icons.attach_file,
-                      size: 16,
-                      color: theme.colorScheme.primary.withValues(
-                        alpha: isRead ? 0.6 : 1.0,
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: isRead
+            ? theme.colorScheme.surface.withValues(alpha: 0.5)
+            : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isRead
+              ? theme.colorScheme.outlineVariant.withValues(alpha: 0.4)
+              : const Color(0xFFE2E8F0),
+          width: 1.2,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _NoticeCategoryIcon(
+                  category: notice.category.value,
+                  isRead: isRead,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: isRead
+                              ? theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.55,
+                                )
+                              : theme.colorScheme.onSurface,
+                          fontWeight: isRead
+                              ? FontWeight.w500
+                              : FontWeight.w700,
+                          fontSize: 16,
+                          height: 1.25,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      semanticLabel: context.attachment,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                  ],
-                  Text(
-                    notice.publishedAt,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isRead
-                          ? theme.colorScheme.onSurface.withValues(alpha: 0.5)
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                    ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '$timeStr · $categoryLabel',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: isRead
+                              ? theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.45,
+                                )
+                              : const Color(0xFF64748B),
+                          fontWeight: FontWeight.w400,
+                          fontSize: 13,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              // Title
-              Text(
-                context.locale.languageCode == 'bn'
-                    ? notice.titleBn
-                    : notice.titleEn,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: isRead
-                      ? theme.colorScheme.onSurface.withValues(alpha: 0.6)
-                      : theme.colorScheme.onSurface,
-                  fontWeight: isRead ? FontWeight.w400 : FontWeight.w600,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              // Body preview
-              Text(
-                context.locale.languageCode == 'bn'
-                    ? notice.bodyBn
-                    : notice.bodyEn,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isRead
-                      ? theme.colorScheme.onSurface.withValues(alpha: 0.5)
-                      : theme.colorScheme.onSurface.withValues(alpha: 0.8),
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              // Unread indicator (non-color)
-              if (!isRead) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Row(
+                const SizedBox(width: AppSpacing.sm),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary,
-                        shape: BoxShape.circle,
+                    if (!isRead)
+                      Text(
+                        context.newBadge,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: const Color(0xFF0891B2),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Text(
-                      context.newBadge,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w500,
+                    if (hasValidAttachment) ...[
+                      if (!isRead) const SizedBox(height: 4),
+                      Icon(
+                        Icons.attach_file,
+                        size: 16,
+                        color: theme.colorScheme.primary.withValues(
+                          alpha: isRead ? 0.6 : 1.0,
+                        ),
+                        semanticLabel: context.attachment,
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -291,80 +340,117 @@ class _ExpandedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isRead = notice.isRead;
+    final isBn = context.locale.languageCode == 'bn';
+    final title = isBn ? notice.titleBn : notice.titleEn;
+    final body = isBn ? notice.bodyBn : notice.bodyEn;
+    final categoryLabel = context.categoryLabel(notice.category.value);
+    final timeStr = formatPublishedAt(context, notice.publishedAt);
 
-    return Card(
-      margin: const EdgeInsets.all(AppSpacing.sm),
-      child: InkWell(
-        onTap: onCollapse,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top row: Category chip + Time + Collapse indicator
-              Row(
-                children: [
-                  NoticeCategoryLabel(
-                    category: notice.category.value,
-                    isRead: isRead,
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: 6,
+      ),
+      decoration: BoxDecoration(
+        color: isRead
+            ? theme.colorScheme.surface.withValues(alpha: 0.7)
+            : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFF0891B2).withValues(alpha: 0.5),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0891B2).withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onCollapse,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _NoticeCategoryIcon(
+                      category: notice.category.value,
+                      isRead: isRead,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: theme.colorScheme.onSurface,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '$timeStr · $categoryLabel',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF64748B),
+                              fontWeight: FontWeight.w400,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Icon(
+                      Icons.keyboard_arrow_up,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                      size: 22,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Divider(
+                  height: 1,
+                  color: theme.colorScheme.outlineVariant.withValues(
+                    alpha: 0.5,
                   ),
-                  const Spacer(),
-                  Text(
-                    notice.publishedAt,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  body,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.9),
+                    height: 1.5,
+                    fontSize: 14,
+                  ),
+                ),
+                if (hasValidAttachment) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  NoticeAttachmentChip(url: notice.attachmentUrl),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                Center(
+                  child: Text(
+                    context.tapToCollapse,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                      fontSize: 12,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Icon(
-                    Icons.keyboard_arrow_up,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                    size: 20,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              // Title
-              Text(
-                context.locale.languageCode == 'bn'
-                    ? notice.titleBn
-                    : notice.titleEn,
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: isRead
-                      ? theme.colorScheme.onSurface.withValues(alpha: 0.6)
-                      : theme.colorScheme.onSurface,
-                  fontWeight: FontWeight.w600,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              // Full body text
-              Text(
-                context.locale.languageCode == 'bn'
-                    ? notice.bodyBn
-                    : notice.bodyEn,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isRead
-                      ? theme.colorScheme.onSurface.withValues(alpha: 0.7)
-                      : theme.colorScheme.onSurface,
-                  height: 1.5,
-                ),
-              ),
-              if (hasValidAttachment) ...[
-                const SizedBox(height: AppSpacing.md),
-                NoticeAttachmentChip(url: notice.attachmentUrl),
               ],
-              const SizedBox(height: AppSpacing.md),
-              // Tap to collapse hint
-              Center(
-                child: Text(
-                  context.tapToCollapse,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

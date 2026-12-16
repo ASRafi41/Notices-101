@@ -9,14 +9,13 @@ class LocaleController extends _$LocaleController {
   @override
   Locale build() => const Locale('en');
 
-  static const supportedLocales = [
-    Locale('en'),
-    Locale('bn'),
-  ];
+  static const supportedLocales = [Locale('en'), Locale('bn')];
 
   void setEnglish() => state = const Locale('en');
   void setBangla() => state = const Locale('bn');
   void toggle() {
-    state = state.languageCode == 'en' ? const Locale('bn') : const Locale('en');
+    state = state.languageCode == 'en'
+        ? const Locale('bn')
+        : const Locale('en');
   }
 }

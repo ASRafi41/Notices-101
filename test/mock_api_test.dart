@@ -15,16 +15,34 @@ void main() {
       // For now, create minimal test data
       testNotices = [
         NoticeModel(
-          id: 'n_001', category: 'classes', titleEn: 'Test 1', titleBn: 'Test 1',
-          bodyEn: 'Body 1', bodyBn: 'Body 1', publishedAt: '09:45:00', isRead: false,
+          id: 'n_001',
+          category: 'classes',
+          titleEn: 'Test 1',
+          titleBn: 'Test 1',
+          bodyEn: 'Body 1',
+          bodyBn: 'Body 1',
+          publishedAt: '09:45:00',
+          isRead: false,
         ),
         NoticeModel(
-          id: 'n_002', category: 'general', titleEn: 'Test 2', titleBn: 'Test 2',
-          bodyEn: 'Body 2', bodyBn: 'Body 2', publishedAt: '11:59:59', isRead: true,
+          id: 'n_002',
+          category: 'general',
+          titleEn: 'Test 2',
+          titleBn: 'Test 2',
+          bodyEn: 'Body 2',
+          bodyBn: 'Body 2',
+          publishedAt: '11:59:59',
+          isRead: true,
         ),
         NoticeModel(
-          id: 'n_003', category: 'exams', titleEn: 'Test 3', titleBn: 'Test 3',
-          bodyEn: 'Body 3', bodyBn: 'Body 3', publishedAt: '16:00:01', isRead: false,
+          id: 'n_003',
+          category: 'exams',
+          titleEn: 'Test 3',
+          titleBn: 'Test 3',
+          bodyEn: 'Body 3',
+          bodyBn: 'Body 3',
+          publishedAt: '16:00:01',
+          isRead: false,
         ),
       ];
     });
@@ -84,7 +102,9 @@ void main() {
     test('Unknown ID returns 404 DioException', () async {
       await expectLater(
         api.markAsRead('nonexistent'),
-        throwsA(predicate((e) => e is DioException && e.response?.statusCode == 404)),
+        throwsA(
+          predicate((e) => e is DioException && e.response?.statusCode == 404),
+        ),
       );
     });
   });

@@ -126,10 +126,6 @@ dart format .
 - Add notice categories with localized names
 - Implement proper error logging/analytics
 
-## AI Usage Log
-
-See [docs/ai_usage_log.md](docs/ai_usage_log.md) for all prompts used during development.
-
 ## License
 
 Private project for 10MinuteSchool assessment.

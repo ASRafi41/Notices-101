@@ -44,18 +44,12 @@ class NoticeAttachmentChip extends ConsumerWidget {
           size: 16,
           color: theme.colorScheme.primary,
         ),
-        label: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         tooltip: context.openAttachment,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.round),
         ),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xs,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         onPressed: () async {
           final launcher = ref.read(attachmentLinkLauncherProvider);
           final opened = await launcher(validUri);
@@ -68,8 +62,9 @@ class NoticeAttachmentChip extends ConsumerWidget {
   }
 
   String _attachmentDisplayLabel(BuildContext context, Uri uri) {
-    final lastSegment =
-        uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '';
+    final lastSegment = uri.pathSegments.isNotEmpty
+        ? uri.pathSegments.last
+        : '';
     if (lastSegment.isNotEmpty) {
       return '${context.attachment}: $lastSegment';
     }

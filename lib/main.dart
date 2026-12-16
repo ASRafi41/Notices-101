@@ -16,9 +16,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: EasyLocalization(
         supportedLocales: const [Locale('en'), Locale('bn')],
         path: 'assets/translations',

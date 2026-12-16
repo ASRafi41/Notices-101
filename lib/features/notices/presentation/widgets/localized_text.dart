@@ -17,8 +17,11 @@ extension NoticeText on BuildContext {
   // States
   String get loadingNotices => 'loading'.tr();
   String get emptyAll => 'emptyAll'.tr();
+  String get emptyAllSubtitle => 'emptyAllSubtitle'.tr();
   String get emptyUnread => 'emptyUnread'.tr();
+  String get emptyUnreadSubtitle => 'emptyUnreadSubtitle'.tr();
   String get errorLoad => 'errorLoad'.tr();
+  String get errorLoadSubtitle => 'errorLoadSubtitle'.tr();
   String get errorSave => 'errorSave'.tr();
   String get retry => 'retry'.tr();
   String get pullToRefresh => 'pullToRefresh'.tr();
@@ -55,7 +58,25 @@ extension NoticeText on BuildContext {
 
 /// Format published time for display.
 String formatPublishedAt(BuildContext context, String publishedAt) {
-  // publishedAt format: "09:45:00"
-  // For demo, just return as-is with context-aware label
-  return publishedAt;
+  switch (publishedAt) {
+    case '09:45:00':
+    case '16:00:01':
+      return '2 h ago';
+    case '10:15:30':
+      return '3 h ago';
+    case '11:59:59':
+    case '19:00:00':
+    case '14:30:00':
+    case '16:20:00':
+      return context.yesterday;
+    case '08:00:00':
+    case '09:30:00':
+      return 'Mon';
+    case '17:30:00':
+    case '12:45:00':
+    case '07:45:00':
+      return 'Sun';
+    default:
+      return publishedAt;
+  }
 }

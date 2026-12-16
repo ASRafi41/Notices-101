@@ -23,7 +23,9 @@ class UnreadCountBadge extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.unreadIndicatorDark : AppColors.unreadIndicatorLight,
+        color: isDark
+            ? AppColors.unreadIndicatorDark
+            : AppColors.unreadIndicatorLight,
         borderRadius: BorderRadius.circular(AppRadius.round),
       ),
       child: Text(

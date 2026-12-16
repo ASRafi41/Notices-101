@@ -1,16 +1,127 @@
 {
   "notices": [
-    { "id": "n_001", "category": "classes", "title_en": "Class rescheduled", "title_bn": "আগামীকালের শ্রেণি পরিবর্তিত", "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.", "body_bn": "আগামীকালের গাণিত ক্লাস ৪টাড়া পকে ৫টাড়া হয়েছে।", "published_at": "09:45:00", "is_read": false },
-    { "id": "n_002", "category": "general", "title_en": "Holiday notice", "title_bn": "nationwide holiday", "body_en": "Classes will be off on Monday for the national holiday.", "body_bn": "জাতীয় ছুটির দিনে ক্লাসে যাইব না।", "published_at": "11:59:59", "is_read": true },
-    { "id": "n_003", "category": "exams", "title_en": "Exam reminder", "title_bn": "পরীক্ষার স hints", "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.", "body_bn": " মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত হইল।", "published_at": "16:00:01", "is_read": false, "attachment_url": "https://example.edu/notices/model-test-2-guidelines.pdf" },
-    { "id": "n_004", "category": "general", "title_en": "App update available", "title_bn": "অ্যাপ আপডেট", "body_en": "Update the app to get the latest fixes and features.", "body_bn": "সাব টেক্সট বেঙালি", "published_at": "17:30:00", "is_read": true },
-    { "id": "n_005", "category": "classes", "title_en": "Live class recording available", "title_bn": "লাইভ ক্লাস রেকর্ডিং", "body_en": "Yesterday's English class recording is now available.", "body_bn": "গতকাল ইংরেজি ক্লাসের রেকর্ডিং আকার সম্পন্ন হয়েছে।", "published_at": "19:00:00", "is_read": true },
-    { "id": "n_006", "category": "exams", "title_en": "Mid-term exam schedule", "title_bn": "মধ্যবর্ধ examen", "body_en": "Mid-term exams begin on December 15th. Check the notice board.", "body_bn": "মধ্যবর্তী পরীক্ষা ১৫ ডিসেম্বর শুরু হবে। noy board চেক করুন।", "published_at": "10:15:30", "is_read": false, "attachment_url": "https://example.edu/notices/midterm-schedule" },
-    { "id": "n_007", "category": "general", "title_en": "Sports day announcement", "title_bn": "খেল이의 ঘোষণা", "body_en": "Annual Sports Day is scheduled for February 10th. All students must participate.", "body_bn": " السنভি ক্যান্টে ১০ ফেব্রুয়ারি। সব ছাত্র-ছাত্রীদের অংশ লেয়ে হবে।", "published_at": "08:00:00", "is_read": false },
-    { "id": "n_008", "category": "classes", "title_en": "Teacher absent", "title_bn": "শিক্ষক অনুপস্থিত", "body_en": "Mr. Rahman will be absent tomorrow. Self-study assignment given.", "body_bn": "আমরা 선생 tomorrow উপস্থিত হবে না। স্ব-অध्यয়任務 দেওয়া হয়েছে।", "published_at": "14:30:00", "is_read": false },
-    { "id": "n_009", "category": "exams", "title_en": "Scholarship exam result", "title_bn": "স্কলারশিপ পরীক্ষার ফলাফল", "body_en": "Scholarship exam results published. Toppers list available.", "body_bn": "স্কলারশিপ পরীক্ষার ফলাফল প্রকাশ। টপারসリストidable।", "published_at": "12:45:00", "is_read": true, "attachment_url": "https://example.edu/notices/scholarship-results" },
-    { "id": "n_010", "category": "general", "title_en": "Fee installment reminder", "title_bn": "ফি কাঢ় reminder", "body_en": "Second fee installment due on the 5th. Pay at the finance counter.", "body_bn": "দ্বিতীয় ফি কাঢ় ৫ম_datelectricity। finance counterে প্রদান করুন।", "published_at": "09:30:00", "is_read": false },
-    { "id": "n_011", "category": "classes", "title_en": "Field trip cancelled", "title_bn": "ফিল্ড ট্রিপ ক্যান্সেল", "body_en": "Field trip to the museum cancelled due to rain forecast.", "body_bn": "বৃষ্টি forecastের因為博物館フィールドトリップキャンセル。", "published_at": "16:20:00", "is_read": false },
-    { "id": "n_012", "category": "general", "title_en": "Library hours changed", "title_bn": "লাইব্রেরি ঘন্টা পরিবর্তন", "body_en": "Library will close at 6 PM starting tomorrow. New hours displayed at entrance.", "body_bn": "আগামীকাল থেকে লাইব্রেরি ৬টাড়াclosed হবে। entranceে নতুন ঘন্টা প্রদর্শিত হয়েছে।", "published_at": "07:45:00", "is_read": false }
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+      "published_at": "09:45:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "published_at": "11:59:59",
+      "is_read": true
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার স্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "16:00:01",
+      "is_read": false,
+      "attachment_url": "https://example.edu/notices/model-test-2-guidelines.pdf"
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "17:30:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "published_at": "19:00:00",
+      "is_read": true
+    },
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Mid-term exam schedule",
+      "title_bn": "মধ্যবর্তী পরীক্ষার সময়সূচি",
+      "body_en": "Mid-term exams begin on December 15th. Check the notice board.",
+      "body_bn": "মধ্যবর্তী পরীক্ষা ১৫ ডিসেম্বর শুরু হবে। নোটিশ বোর্ড চেক করুন।",
+      "published_at": "10:15:30",
+      "is_read": false,
+      "attachment_url": "https://example.edu/notices/midterm-schedule"
+    },
+    {
+      "id": "n_007",
+      "category": "general",
+      "title_en": "Sports day announcement",
+      "title_bn": "বার্ষিক ক্রীড়া প্রতিযোগিতার ঘোষণা",
+      "body_en": "Annual Sports Day is scheduled for February 10th. All students must participate.",
+      "body_bn": "বার্ষিক ক্রীড়া প্রতিযোগিতা ১০ ফেব্রুয়ারি অনুষ্ঠিত হবে। সকল শিক্ষার্থীকে অংশগ্রহণ করতে হবে।",
+      "published_at": "08:00:00",
+      "is_read": false
+    },
+    {
+      "id": "n_008",
+      "category": "classes",
+      "title_en": "Teacher absent",
+      "title_bn": "শিক্ষক অনুপস্থিতি",
+      "body_en": "Mr. Rahman will be absent tomorrow. Self-study assignment given.",
+      "body_bn": "জনাব রহমান আগামীকাল অনুপস্থিত থাকবেন। স্ব-অধ্যায়ন এসাইনমেন্ট দেওয়া হয়েছে।",
+      "published_at": "14:30:00",
+      "is_read": false
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Scholarship exam result",
+      "title_bn": "বৃত্তি পরীক্ষার ফলাফল",
+      "body_en": "Scholarship exam results published. Toppers list available.",
+      "body_bn": "বৃত্তি পরীক্ষার ফলাফল প্রকাশিত হয়েছে। সেরা তালিকা পাওয়া যাচ্ছে।",
+      "published_at": "12:45:00",
+      "is_read": true,
+      "attachment_url": "https://example.edu/notices/scholarship-results"
+    },
+    {
+      "id": "n_010",
+      "category": "general",
+      "title_en": "Fee installment reminder",
+      "title_bn": "ফি কিস্তির স্মারক",
+      "body_en": "Second fee installment due on the 5th. Pay at the finance counter.",
+      "body_bn": "দ্বিতীয় ফি কিস্তি ৫ তারিখে প্রদেয়। ফাইনান্স কাউন্টারে প্রদান করুন।",
+      "published_at": "09:30:00",
+      "is_read": false
+    },
+    {
+      "id": "n_011",
+      "category": "classes",
+      "title_en": "Field trip cancelled",
+      "title_bn": "শিক্ষা সফর বাতিল",
+      "body_en": "Field trip to the museum cancelled due to rain forecast.",
+      "body_bn": "বৃষ্টির পূর্বাভাসের কারণে জাদুঘরে শিক্ষা সফর বাতিল করা হয়েছে।",
+      "published_at": "16:20:00",
+      "is_read": false
+    },
+    {
+      "id": "n_012",
+      "category": "general",
+      "title_en": "Library hours changed",
+      "title_bn": "লাইব্রেরির সময়সূচি পরিবর্তন",
+      "body_en": "Library will close at 6 PM starting tomorrow. New hours displayed at entrance.",
+      "body_bn": "আগামীকাল থেকে লাইব্রেরি সন্ধ্যা ৬টায় বন্ধ হবে। নতুন সময়সূচি প্রবেশদ্বারে প্রদর্শিত।",
+      "published_at": "07:45:00",
+      "is_read": false
+    }
   ]
 }

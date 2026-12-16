@@ -22,7 +22,8 @@ class NoticeLocalDataSourceImpl implements NoticeLocalDataSource {
       final jsonString = prefs.getString(_key);
       if (jsonString == null || jsonString.isEmpty) return {};
 
-      final Map<String, dynamic> map = jsonDecode(jsonString) as Map<String, dynamic>;
+      final Map<String, dynamic> map =
+          jsonDecode(jsonString) as Map<String, dynamic>;
       return map.map((k, v) => MapEntry(k, v as bool));
     } catch (_) {
       return {};

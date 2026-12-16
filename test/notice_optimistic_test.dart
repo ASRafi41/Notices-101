@@ -190,28 +190,30 @@ void main() {
       errorContainer.dispose();
     });
 
-    test('Mark as read - optimistic update happens immediately and succeeds',
-        () async {
-      container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
-      await Future.delayed(const Duration(milliseconds: 50));
+    test(
+      'Mark as read - optimistic update happens immediately and succeeds',
+      () async {
+        container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+        await Future.delayed(const Duration(milliseconds: 50));
 
-      final notifier = container.read(noticeProvider.notifier);
-      final future = notifier.markAsRead('n_001');
+        final notifier = container.read(noticeProvider.notifier);
+        final future = notifier.markAsRead('n_001');
 
-      // Immediately updated before API completes
-      final optimisticData = container.read(noticeProvider) as NoticeData;
-      expect(optimisticData.unreadCount, 1);
-      expect(
-        optimisticData.notices.firstWhere((n) => n.id == 'n_001').isRead,
-        true,
-      );
+        // Immediately updated before API completes
+        final optimisticData = container.read(noticeProvider) as NoticeData;
+        expect(optimisticData.unreadCount, 1);
+        expect(
+          optimisticData.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          true,
+        );
 
-      await future;
+        await future;
 
-      final finalData = container.read(noticeProvider) as NoticeData;
-      expect(finalData.unreadCount, 1);
-      expect(finalData.snackbarMessage, isNull);
-    });
+        final finalData = container.read(noticeProvider) as NoticeData;
+        expect(finalData.unreadCount, 1);
+        expect(finalData.snackbarMessage, isNull);
+      },
+    );
 
     test('Mark all as read - optimistic update success', () async {
       container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
@@ -232,80 +234,102 @@ void main() {
     });
 
     test(
-        'Rollback on mark as read failure restores unread state, preserves expansion, and sets snackbar',
-        () async {
-      mockApi.failNextIndividualSave = true;
+      'Rollback on mark as read failure restores unread state, preserves expansion, and sets snackbar',
+      () async {
+        mockApi.failNextIndividualSave = true;
 
-      container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
-      await Future.delayed(const Duration(milliseconds: 50));
+        container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+        await Future.delayed(const Duration(milliseconds: 50));
 
-      final notifier = container.read(noticeProvider.notifier);
-      notifier.toggleExpanded('n_001');
-      await notifier.markAsRead('n_001');
+        final notifier = container.read(noticeProvider.notifier);
+        notifier.toggleExpanded('n_001');
+        await notifier.markAsRead('n_001');
 
-      final state = container.read(noticeProvider);
-      expect(state, isA<NoticeData>());
+        final state = container.read(noticeProvider);
+        expect(state, isA<NoticeData>());
 
-      final dataState = state as NoticeData;
-      expect(dataState.unreadCount, 2);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_001').isRead, false);
-      expect(dataState.expandedIds.contains('n_001'), true);
-      expect(dataState.snackbarFailure, isA<NoticeMarkReadFailure>());
-      expect(dataState.snackbarMessage, 'couldNotMarkRead');
-      expect(dataState.retryAction, 'retryMarkRead');
-      expect(dataState.failedNoticeId, 'n_001');
-    });
+        final dataState = state as NoticeData;
+        expect(dataState.unreadCount, 2);
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          false,
+        );
+        expect(dataState.expandedIds.contains('n_001'), true);
+        expect(dataState.snackbarFailure, isA<NoticeMarkReadFailure>());
+        expect(dataState.snackbarMessage, 'couldNotMarkRead');
+        expect(dataState.retryAction, 'retryMarkRead');
+        expect(dataState.failedNoticeId, 'n_001');
+      },
+    );
 
     test(
-        'Rollback on mark all as read failure restores previous read states and sets snackbar',
-        () async {
-      mockApi.failNextReadAllSave = true;
+      'Rollback on mark all as read failure restores previous read states and sets snackbar',
+      () async {
+        mockApi.failNextReadAllSave = true;
 
-      container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
-      await Future.delayed(const Duration(milliseconds: 50));
+        container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+        await Future.delayed(const Duration(milliseconds: 50));
 
-      final notifier = container.read(noticeProvider.notifier);
-      notifier.toggleExpanded('n_001');
-      await notifier.markAllAsRead();
+        final notifier = container.read(noticeProvider.notifier);
+        notifier.toggleExpanded('n_001');
+        await notifier.markAllAsRead();
 
-      final state = container.read(noticeProvider);
-      expect(state, isA<NoticeData>());
+        final state = container.read(noticeProvider);
+        expect(state, isA<NoticeData>());
 
-      final dataState = state as NoticeData;
-      expect(dataState.unreadCount, 2);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_001').isRead, false);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_002').isRead, true);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_003').isRead, false);
-      expect(dataState.expandedIds.contains('n_001'), true);
-      expect(dataState.snackbarFailure, isA<NoticeMarkAllReadFailure>());
-      expect(dataState.snackbarMessage, 'couldNotMarkAllRead');
-      expect(dataState.retryAction, 'retryMarkAllRead');
-    });
+        final dataState = state as NoticeData;
+        expect(dataState.unreadCount, 2);
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          false,
+        );
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_002').isRead,
+          true,
+        );
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_003').isRead,
+          false,
+        );
+        expect(dataState.expandedIds.contains('n_001'), true);
+        expect(dataState.snackbarFailure, isA<NoticeMarkAllReadFailure>());
+        expect(dataState.snackbarMessage, 'couldNotMarkAllRead');
+        expect(dataState.retryAction, 'retryMarkAllRead');
+      },
+    );
 
-    test('Retry after individual mark read failure succeeds and preserves expansion',
-        () async {
-      mockApi.failNextIndividualSave = true;
+    test(
+      'Retry after individual mark read failure succeeds and preserves expansion',
+      () async {
+        mockApi.failNextIndividualSave = true;
 
-      container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
-      await Future.delayed(const Duration(milliseconds: 50));
+        container.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+        await Future.delayed(const Duration(milliseconds: 50));
 
-      final notifier = container.read(noticeProvider.notifier);
-      notifier.toggleExpanded('n_001');
-      await notifier.markAsRead('n_001');
+        final notifier = container.read(noticeProvider.notifier);
+        notifier.toggleExpanded('n_001');
+        await notifier.markAsRead('n_001');
 
-      final failedData = container.read(noticeProvider) as NoticeData;
-      expect(failedData.snackbarMessage, 'couldNotMarkRead');
-      expect(failedData.notices.firstWhere((n) => n.id == 'n_001').isRead, false);
+        final failedData = container.read(noticeProvider) as NoticeData;
+        expect(failedData.snackbarMessage, 'couldNotMarkRead');
+        expect(
+          failedData.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          false,
+        );
 
-      mockApi.failNextIndividualSave = false;
-      await notifier.retryMarkAsRead('n_001');
+        mockApi.failNextIndividualSave = false;
+        await notifier.retryMarkAsRead('n_001');
 
-      final dataState = container.read(noticeProvider) as NoticeData;
-      expect(dataState.unreadCount, 1);
-      expect(dataState.notices.firstWhere((n) => n.id == 'n_001').isRead, true);
-      expect(dataState.expandedIds.contains('n_001'), true);
-      expect(dataState.snackbarMessage, isNull);
-    });
+        final dataState = container.read(noticeProvider) as NoticeData;
+        expect(dataState.unreadCount, 1);
+        expect(
+          dataState.notices.firstWhere((n) => n.id == 'n_001').isRead,
+          true,
+        );
+        expect(dataState.expandedIds.contains('n_001'), true);
+        expect(dataState.snackbarMessage, isNull);
+      },
+    );
 
     test('Retry after mark all read failure', () async {
       mockApi.failNextReadAllSave = true;
@@ -346,51 +370,52 @@ void main() {
     });
 
     test(
-        'Concurrent operations - failing older individual read does not overwrite newer markAllAsRead',
-        () async {
-      final slowApi = MockNoticeApi(
-        normalDelay: const Duration(milliseconds: 60),
-        initialNotices: testNotices
-            .map(
-              (n) => NoticeModel(
-                id: n.id,
-                category: n.category.value,
-                titleEn: n.titleEn,
-                titleBn: n.titleBn,
-                bodyEn: n.bodyEn,
-                bodyBn: n.bodyBn,
-                publishedAt: n.publishedAt,
-                isRead: n.isRead,
-              ),
-            )
-            .toList(),
-      );
-      final slowContainer = ProviderContainer(
-        overrides: [
-          mockNoticeApiProvider.overrideWithValue(slowApi),
-          noticeRepositoryProvider.overrideWithValue(FakeRepository(slowApi)),
-        ],
-      );
+      'Concurrent operations - failing older individual read does not overwrite newer markAllAsRead',
+      () async {
+        final slowApi = MockNoticeApi(
+          normalDelay: const Duration(milliseconds: 60),
+          initialNotices: testNotices
+              .map(
+                (n) => NoticeModel(
+                  id: n.id,
+                  category: n.category.value,
+                  titleEn: n.titleEn,
+                  titleBn: n.titleBn,
+                  bodyEn: n.bodyEn,
+                  bodyBn: n.bodyBn,
+                  publishedAt: n.publishedAt,
+                  isRead: n.isRead,
+                ),
+              )
+              .toList(),
+        );
+        final slowContainer = ProviderContainer(
+          overrides: [
+            mockNoticeApiProvider.overrideWithValue(slowApi),
+            noticeRepositoryProvider.overrideWithValue(FakeRepository(slowApi)),
+          ],
+        );
 
-      slowContainer.listen(noticeProvider, (_, __) {}, fireImmediately: true);
-      await Future.delayed(const Duration(milliseconds: 100));
+        slowContainer.listen(noticeProvider, (_, __) {}, fireImmediately: true);
+        await Future.delayed(const Duration(milliseconds: 100));
 
-      final notifier = slowContainer.read(noticeProvider.notifier);
+        final notifier = slowContainer.read(noticeProvider.notifier);
 
-      // Start a failing individual read, then immediately run markAllAsRead.
-      slowApi.failNextIndividualSave = true;
-      final individualFuture = notifier.markAsRead('n_001');
-      final batchFuture = notifier.markAllAsRead();
+        // Start a failing individual read, then immediately run markAllAsRead.
+        slowApi.failNextIndividualSave = true;
+        final individualFuture = notifier.markAsRead('n_001');
+        final batchFuture = notifier.markAllAsRead();
 
-      await Future.wait([individualFuture, batchFuture]);
+        await Future.wait([individualFuture, batchFuture]);
 
-      final dataState = slowContainer.read(noticeProvider) as NoticeData;
-      expect(dataState.unreadCount, 0);
-      expect(dataState.notices.every((n) => n.isRead), true);
-      expect(dataState.snackbarMessage, isNull);
+        final dataState = slowContainer.read(noticeProvider) as NoticeData;
+        expect(dataState.unreadCount, 0);
+        expect(dataState.notices.every((n) => n.isRead), true);
+        expect(dataState.snackbarMessage, isNull);
 
-      slowContainer.dispose();
-    });
+        slowContainer.dispose();
+      },
+    );
 
     test('Filter to unread', () async {
       container.listen(noticeProvider, (_, __) {}, fireImmediately: true);

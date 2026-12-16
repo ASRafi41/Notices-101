@@ -90,16 +90,16 @@ class Notice {
 
   @override
   int get hashCode => Object.hash(
-        id,
-        category,
-        titleEn,
-        titleBn,
-        bodyEn,
-        bodyBn,
-        publishedAt,
-        isRead,
-        attachmentUrl,
-      );
+    id,
+    category,
+    titleEn,
+    titleBn,
+    bodyEn,
+    bodyBn,
+    publishedAt,
+    isRead,
+    attachmentUrl,
+  );
 
   @override
   String toString() =>

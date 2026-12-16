@@ -20,7 +20,8 @@ class NoticeSnackbar extends ConsumerWidget {
       if (data == null || messageKey == null) return;
 
       final prevData = previous?.asData;
-      final isSameEvent = prevData != null &&
+      final isSameEvent =
+          prevData != null &&
           prevData.snackbarMessage == messageKey &&
           prevData.snackbarFailure == data.snackbarFailure &&
           prevData.failedNoticeId == data.failedNoticeId &&
@@ -32,26 +33,30 @@ class NoticeSnackbar extends ConsumerWidget {
       final failedNoticeId = data.failedNoticeId;
       final undoNoticeId = data.undoNoticeId;
       final undoPreviousIsRead = data.undoPreviousIsRead;
-      final isUndo = actionKey == 'undo';
-      final theme = Theme.of(context);
 
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            backgroundColor: isUndo ? theme.colorScheme.inverseSurface : null,
+            backgroundColor: const Color(0xFF0F2530),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             content: Text(
               messageKey.tr(),
-              style: isUndo
-                  ? theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onInverseSurface,
-                    )
-                  : null,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
             ),
             action: actionKey != null
                 ? SnackBarAction(
                     label: actionKey.tr(),
-                    textColor: isUndo ? theme.colorScheme.inversePrimary : null,
+                    textColor: const Color(0xFFF59E0B),
                     onPressed: () => _handleAction(
                       ref,
                       actionKey,
@@ -62,7 +67,6 @@ class NoticeSnackbar extends ConsumerWidget {
                   )
                 : null,
             duration: const Duration(seconds: 4),
-            behavior: SnackBarBehavior.floating,
           ),
         );
 

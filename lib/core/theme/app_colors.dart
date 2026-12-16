@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Semantic color tokens for the app.
-/// Suggested palette from brief: #0891B2 #E6F6FA #0F2530 #E5484D
+/// Palette from brief: #0891B2 #E6F6FA #0F2530 #E5484D
 class AppColors {
   // Palette colors
   static const Color primary = Color(0xFF0891B2);
@@ -16,8 +16,8 @@ class AppColors {
   static const Color lightOnBackground = Color(0xFF0F2530);
 
   // Dark theme
-  static const Color darkBackground = Color(0xFF0891B2);
-  static const Color darkSurfaceColor = Color(0xFF0F2530);
+  static const Color darkBackground = Color(0xFF0F2530);
+  static const Color darkSurfaceColor = Color(0xFF183745);
   static const Color darkOnSurface = Color(0xFFE6F6FA);
   static const Color darkOnBackground = Color(0xFFFFFFFF);
 
